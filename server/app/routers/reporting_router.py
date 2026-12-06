@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, Query
 from fastapi.responses import StreamingResponse
 from app.core.constants import StudentStatus
 from app.core.events import event_bus
+from app.core.metrics import latency_metrics
 from app.core.responses import APIResponse
 from app.models.audit import AuditLog
 from app.repositories.container import RepositoryContainer, get_container
@@ -68,5 +69,17 @@ def get_recent_events(limit: int = Query(50, ge=1, le=200)):
 
 @router.get("/events/stream", tags=["Real-Time Events & Audit Trail"], summary="Live Real-Time Event Stream (SSE)")
 async def stream_real_time_events():
-    """Server-Sent Events (SSE) endpoint streaming live registrations, payments, exam publications, and progression decisions."""
+    """Server-Sent Events (SSE) endpoint streaming live registrations, payments, exam publications, and progression decisions via Redis Pub/Sub."""
     return StreamingResponse(event_bus.subscribe(), media_type="text/event-stream")
+
+
+@router.get("/metrics", response_model=APIResponse[Dict[str, Any]], tags=["Real-Time Events & Audit Trail"], summary="Live P50/P95/P99 Latency & Redis Telemetry")
+def get_system_metrics():
+    """Returns live P50/P95/P99 latency metrics and Redis Pub/Sub health."""
+    return APIResponse(
+        data={
+            "latency": latency_metrics.snapshot(),
+            "redis": event_bus.redis_status(),
+        },
+        message="Real-time telemetry snapshot.",
+    )

@@ -5,6 +5,7 @@ Configures middleware, static MMUST badge assets, custom Swagger UI, exception h
 
 from contextlib import asynccontextmanager
 from pathlib import Path
+import time
 from typing import AsyncGenerator
 from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
@@ -14,7 +15,9 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.core.config import settings
+from app.core.events import event_bus
 from app.core.exceptions import UniversityException
+from app.core.metrics import latency_metrics
 from app.core.responses import APIResponse, ErrorDetail, ErrorResponse
 from app.routers import (
     academic_router,
@@ -103,6 +106,18 @@ def create_application() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+
+    @app.middleware("http")
+    async def p99_latency_middleware(request: Request, call_next):
+        """Measures per-request latency in real time and attaches X-Response-Time-Ms header."""
+        t0 = time.perf_counter()
+        response = await call_next(request)
+        elapsed_ms = (time.perf_counter() - t0) * 1000.0
+        # Exclude long-lived SSE stream from request latency percentiles
+        if not request.url.path.endswith("/events/stream"):
+            latency_metrics.record(elapsed_ms)
+        response.headers["X-Response-Time-Ms"] = f"{elapsed_ms:.2f}"
+        return response
 
     # Custom Swagger UI with MMUST badge favicon
     @app.get("/docs", include_in_schema=False)
