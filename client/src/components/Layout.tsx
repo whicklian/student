@@ -7,6 +7,7 @@ import {
   ClipboardCheck,
   CreditCard,
   FileSpreadsheet,
+  FileText,
   GraduationCap,
   LayoutDashboard,
   LogOut,
@@ -23,6 +24,7 @@ export type NavTab =
   | 'registration'
   | 'exams'
   | 'progression'
+  | 'documents'
   | 'finance'
   | 'graduation'
 
@@ -45,7 +47,8 @@ const NAV_ITEMS: { id: NavTab; label: string; icon: React.ComponentType<{ classN
   { id: 'students', label: 'Students & Admissions', icon: Users },
   { id: 'registration', label: 'Course Registration', icon: BookOpen },
   { id: 'exams', label: 'Exams, Supp & Special', icon: ClipboardCheck },
-  { id: 'progression', label: 'Progression & Transcript', icon: Award },
+  { id: 'progression', label: 'Progression & Standing', icon: Award },
+  { id: 'documents', label: 'Transcript, Exam & ID', icon: FileText },
   { id: 'finance', label: 'Fees & Clearance', icon: CreditCard },
   { id: 'graduation', label: 'Graduation & Reports', icon: GraduationCap },
 ]

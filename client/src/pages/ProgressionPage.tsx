@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { Award, CheckCircle2, PlayCircle, Printer, ShieldX } from 'lucide-react'
 import { api } from '../api/client'
+import { TranscriptDocument } from '../components/documents/TranscriptDocument'
 
 interface Props {
   notify: (type: 'success' | 'error' | 'info', message: string) => void
@@ -187,71 +188,19 @@ export const ProgressionPage: React.FC<Props> = ({ notify, refreshKey }) => {
         )}
       </div>
 
-      {/* Official Academic Transcript Preview */}
+      {/* Official Academic Transcript Preview (Print-Isolated!) */}
       {transcript && (
-        <div className="bg-white rounded-xl border-2 border-[#002B5B]/20 p-6 shadow-sm space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-200 pb-4">
-            <div className="flex items-center gap-4">
-              <img src="/static/mmust-badge.svg" alt="MMUST Crest" className="w-12 h-14 object-contain" />
-              <div>
-                <div className="font-serif-institutional font-bold text-lg text-[#002B5B]">
-                  Masinde Muliro University of Science and Technology
-                </div>
-                <div className="text-xs text-slate-500">
-                  OFFICIAL ACADEMIC TRANSCRIPT · {transcript.institution_hierarchy.school_or_faculty}
-                </div>
-              </div>
-            </div>
+        <div className="space-y-3">
+          <div className="no-print flex items-center justify-between">
+            <h3 className="font-bold text-slate-800">Official Academic Transcript Preview</h3>
             <button
               onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold hover:bg-slate-50 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#1B7A3E] hover:bg-[#166634] text-white text-xs font-bold cursor-pointer"
             >
-              <Printer className="w-3.5 h-3.5" /> Print Transcript
+              <Printer className="w-3.5 h-3.5" /> Print Official Transcript Only
             </button>
           </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs bg-slate-50 p-3 rounded-lg">
-            <div><span className="text-slate-500 block">Student</span><strong>{transcript.student.full_name}</strong></div>
-            <div><span className="text-slate-500 block">Reg No</span><strong className="font-mono">{transcript.student.registration_number}</strong></div>
-            <div><span className="text-slate-500 block">Programme</span><strong>{transcript.institution_hierarchy.programme}</strong></div>
-            <div><span className="text-slate-500 block">Classification</span><strong className="text-[#002B5B]">{transcript.cumulative_summary.degree_classification}</strong></div>
-          </div>
-
-          {transcript.academic_periods.length === 0 ? (
-            <p className="text-sm text-slate-400 text-center py-4">No published results on transcript yet.</p>
-          ) : (
-            transcript.academic_periods.map((period: any, idx: number) => (
-              <div key={idx} className="space-y-2">
-                <div className="text-xs font-bold uppercase text-[#002B5B] bg-slate-100 px-3 py-1.5 rounded">
-                  Academic Year {period.academic_year} — Semester {period.semester} (SWA: {period.swa}% · GPA: {period.gpa})
-                </div>
-                <table className="w-full text-xs text-left">
-                  <thead className="text-slate-500 border-b border-slate-200">
-                    <tr>
-                      <th className="py-1.5">Code</th>
-                      <th className="py-1.5">Course Title</th>
-                      <th className="py-1.5">CU</th>
-                      <th className="py-1.5">Sitting</th>
-                      <th className="py-1.5">Mark</th>
-                      <th className="py-1.5">Grade</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {period.courses.map((c: any, i: number) => (
-                      <tr key={i}>
-                        <td className="py-1.5 font-mono font-bold">{c.course_code}</td>
-                        <td className="py-1.5">{c.course_name}</td>
-                        <td className="py-1.5">{c.credit_units}</td>
-                        <td className="py-1.5">{c.sitting_type}</td>
-                        <td className="py-1.5 font-semibold">{c.marks}%{c.is_capped ? ' *' : ''}</td>
-                        <td className={`py-1.5 font-bold ${c.is_pass ? 'text-emerald-700' : 'text-red-600'}`}>{c.grade}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            ))
-          )}
+          <TranscriptDocument transcript={transcript} />
         </div>
       )}
     </div>

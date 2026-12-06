@@ -3,6 +3,7 @@ import { api } from './api/client'
 import { Layout, type NavTab } from './components/Layout'
 import { useRealtimeEvents } from './hooks/useRealtimeEvents'
 import { DashboardPage } from './pages/DashboardPage'
+import { DocumentsPage } from './pages/DocumentsPage'
 import { ExamsPage } from './pages/ExamsPage'
 import { FinancePage } from './pages/FinancePage'
 import { GraduationPage } from './pages/GraduationPage'
@@ -80,6 +81,7 @@ export function App() {
       {activeTab === 'registration' && <RegistrationPage notify={notify} refreshKey={refreshKey} />}
       {activeTab === 'exams' && <ExamsPage notify={notify} refreshKey={refreshKey} />}
       {activeTab === 'progression' && <ProgressionPage notify={notify} refreshKey={refreshKey} />}
+      {activeTab === 'documents' && <DocumentsPage notify={notify} refreshKey={refreshKey} />}
       {activeTab === 'finance' && <FinancePage notify={notify} refreshKey={refreshKey} />}
       {activeTab === 'graduation' && <GraduationPage notify={notify} refreshKey={refreshKey} />}
     </Layout>
