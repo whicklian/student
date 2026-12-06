@@ -9,10 +9,12 @@ import {
   FileSpreadsheet,
   GraduationCap,
   LayoutDashboard,
+  LogOut,
   Radio,
   Sparkles,
   Users,
 } from 'lucide-react'
+import type { PortalSession } from '../pages/LoginPage'
 
 export type NavTab =
   | 'dashboard'
@@ -25,6 +27,8 @@ export type NavTab =
   | 'graduation'
 
 interface LayoutProps {
+  session: PortalSession
+  onLogout: () => void
   activeTab: NavTab
   onTabChange: (tab: NavTab) => void
   connected: boolean
@@ -47,6 +51,8 @@ const NAV_ITEMS: { id: NavTab; label: string; icon: React.ComponentType<{ classN
 ]
 
 export const Layout: React.FC<LayoutProps> = ({
+  session,
+  onLogout,
   activeTab,
   onTabChange,
   connected,
@@ -149,6 +155,20 @@ export const Layout: React.FC<LayoutProps> = ({
               <Activity className="w-3.5 h-3.5" />
               {connected ? 'Live Sync Active' : 'Offline'}
             </span>
+            <div className="hidden md:flex items-center gap-2 pl-2 border-l border-slate-200">
+              <div className="text-right">
+                <div className="text-xs font-bold text-slate-800 leading-tight">{session.displayName}</div>
+                <div className="text-[11px] font-mono text-slate-500">{session.username}</div>
+              </div>
+              <button
+                onClick={onLogout}
+                title="Switch Role / Sign Out"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-red-50 hover:text-red-700 transition cursor-pointer"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                Sign Out
+              </button>
+            </div>
           </div>
         </header>
 

@@ -7,11 +7,13 @@ import { ExamsPage } from './pages/ExamsPage'
 import { FinancePage } from './pages/FinancePage'
 import { GraduationPage } from './pages/GraduationPage'
 import { InstitutionalPage } from './pages/InstitutionalPage'
+import { LoginPage, type PortalSession } from './pages/LoginPage'
 import { ProgressionPage } from './pages/ProgressionPage'
 import { RegistrationPage } from './pages/RegistrationPage'
 import { StudentsPage } from './pages/StudentsPage'
 
 export function App() {
+  const [session, setSession] = useState<PortalSession | null>(null)
   const [activeTab, setActiveTab] = useState<NavTab>('dashboard')
   const [seeding, setSeeding] = useState(false)
   const [refreshKey, setRefreshKey] = useState(0)
@@ -43,8 +45,25 @@ export function App() {
     }
   }
 
+  if (!session) {
+    return (
+      <LoginPage
+        onLogin={(s) => {
+          setSession(s)
+          if (s.role === 'STUDENT') setActiveTab('registration')
+          else if (s.role === 'FINANCE') setActiveTab('finance')
+          else if (s.role === 'DEAN') setActiveTab('exams')
+          else setActiveTab('dashboard')
+        }}
+        onSeedMmust={handleSeedMmust}
+      />
+    )
+  }
+
   return (
     <Layout
+      session={session}
+      onLogout={() => setSession(null)}
       activeTab={activeTab}
       onTabChange={setActiveTab}
       connected={connected}
