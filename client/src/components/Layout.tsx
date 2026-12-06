@@ -1,0 +1,179 @@
+import React from 'react'
+import {
+  Activity,
+  Award,
+  BookOpen,
+  Building2,
+  ClipboardCheck,
+  CreditCard,
+  FileSpreadsheet,
+  GraduationCap,
+  LayoutDashboard,
+  Radio,
+  Sparkles,
+  Users,
+} from 'lucide-react'
+
+export type NavTab =
+  | 'dashboard'
+  | 'institutional'
+  | 'students'
+  | 'registration'
+  | 'exams'
+  | 'progression'
+  | 'finance'
+  | 'graduation'
+
+interface LayoutProps {
+  activeTab: NavTab
+  onTabChange: (tab: NavTab) => void
+  connected: boolean
+  onSeedMmust: () => void
+  seeding: boolean
+  toast: { type: 'success' | 'error' | 'info'; message: string } | null
+  onClearToast: () => void
+  children: React.ReactNode
+}
+
+const NAV_ITEMS: { id: NavTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+  { id: 'dashboard', label: 'Overview & Live Feed', icon: LayoutDashboard },
+  { id: 'institutional', label: 'Schools & Programmes', icon: Building2 },
+  { id: 'students', label: 'Students & Admissions', icon: Users },
+  { id: 'registration', label: 'Course Registration', icon: BookOpen },
+  { id: 'exams', label: 'Exams, Supp & Special', icon: ClipboardCheck },
+  { id: 'progression', label: 'Progression & Transcript', icon: Award },
+  { id: 'finance', label: 'Fees & Clearance', icon: CreditCard },
+  { id: 'graduation', label: 'Graduation & Reports', icon: GraduationCap },
+]
+
+export const Layout: React.FC<LayoutProps> = ({
+  activeTab,
+  onTabChange,
+  connected,
+  onSeedMmust,
+  seeding,
+  toast,
+  onClearToast,
+  children,
+}) => {
+  return (
+    <div className="min-h-screen flex bg-slate-100 text-slate-900">
+      {/* Official MMUST Navy Sidebar */}
+      <aside className="w-72 bg-[#002248] text-white flex flex-col shrink-0 shadow-xl border-r border-[#D4AF37]/30">
+        {/* MMUST Crest & Branding */}
+        <div className="p-5 border-b border-white/10 flex items-center gap-3.5 bg-gradient-to-b from-[#002B5B] to-[#001D3D]">
+          <img
+            src="/static/mmust-badge.svg"
+            alt="MMUST Official Crest"
+            className="w-12 h-14 object-contain drop-shadow-md shrink-0"
+          />
+          <div className="min-w-0">
+            <div className="text-xs font-bold tracking-widest text-[#F5D061] uppercase">MMUST Portal</div>
+            <div className="font-serif-institutional text-sm font-bold leading-snug text-white">
+              Masinde Muliro University
+            </div>
+            <div className="text-[11px] text-slate-300 truncate">Science &amp; Technology</div>
+          </div>
+        </div>
+
+        {/* Navigation Links */}
+        <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon
+            const isActive = activeTab === item.id
+            return (
+              <button
+                key={item.id}
+                onClick={() => onTabChange(item.id)}
+                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-all cursor-pointer ${
+                  isActive
+                    ? 'bg-[#D4AF37] text-[#001B3A] shadow-md font-semibold'
+                    : 'text-slate-200 hover:bg-white/10 hover:text-white'
+                }`}
+              >
+                <Icon className="w-4 h-4 shrink-0" />
+                <span className="truncate">{item.label}</span>
+              </button>
+            )
+          })}
+        </nav>
+
+        {/* Bottom Status & Seeder */}
+        <div className="p-4 border-t border-white/10 space-y-3 bg-[#001A36]">
+          <button
+            onClick={onSeedMmust}
+            disabled={seeding}
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold bg-[#1B7A3E] hover:bg-[#166634] text-white transition cursor-pointer disabled:opacity-50"
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            {seeding ? 'Seeding MMUST...' : 'Seed MMUST Demo Data'}
+          </button>
+          <div className="flex items-center justify-between text-[11px] text-slate-300">
+            <span className="flex items-center gap-1.5">
+              <Radio className={`w-3.5 h-3.5 ${connected ? 'text-emerald-400 animate-pulse' : 'text-amber-400'}`} />
+              {connected ? 'Real-Time SSE Live' : 'Reconnecting...'}
+            </span>
+            <a
+              href="http://localhost:8000/docs"
+              target="_blank"
+              rel="noreferrer"
+              className="text-[#F5D061] hover:underline flex items-center gap-1"
+            >
+              <FileSpreadsheet className="w-3 h-3" />
+              Swagger
+            </a>
+          </div>
+        </div>
+      </aside>
+
+      {/* Main Content Area */}
+      <div className="flex-1 flex flex-col min-w-0">
+        {/* Top Institutional Header */}
+        <header className="h-16 bg-white border-b border-slate-200 px-6 flex items-center justify-between sticky top-0 z-20 shadow-xs">
+          <div className="flex items-center gap-3">
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#002B5B] text-[#F5D061]">
+              UNIVERSITY OF CHOICE
+            </span>
+            <h1 className="text-base font-bold text-slate-800 hidden sm:block">
+              Academic Progression &amp; Management System
+            </h1>
+          </div>
+          <div className="flex items-center gap-3">
+            <span
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border ${
+                connected
+                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                  : 'bg-amber-50 text-amber-700 border-amber-200'
+              }`}
+            >
+              <Activity className="w-3.5 h-3.5" />
+              {connected ? 'Live Sync Active' : 'Offline'}
+            </span>
+          </div>
+        </header>
+
+        {/* Global Toast Alert */}
+        {toast && (
+          <div className="px-6 pt-4">
+            <div
+              className={`flex items-center justify-between px-4 py-3 rounded-lg text-sm font-medium border shadow-xs ${
+                toast.type === 'error'
+                  ? 'bg-red-50 text-red-800 border-red-200'
+                  : toast.type === 'success'
+                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                    : 'bg-blue-50 text-blue-800 border-blue-200'
+              }`}
+            >
+              <span>{toast.message}</span>
+              <button onClick={onClearToast} className="ml-4 text-xs underline cursor-pointer">
+                Dismiss
+              </button>
+            </div>
+          </div>
+        )}
+
+        <main className="flex-1 p-6 overflow-y-auto">{children}</main>
+      </div>
+    </div>
+  )
+}
