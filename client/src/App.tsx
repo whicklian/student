@@ -1,6 +1,7 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { api } from './api/client'
 import { Layout, type NavTab } from './components/Layout'
+import { resolvePortalFromPath } from './config/portals'
 import { useRealtimeEvents } from './hooks/useRealtimeEvents'
 import { DashboardPage } from './pages/DashboardPage'
 import { DocumentsPage } from './pages/DocumentsPage'
@@ -14,11 +15,25 @@ import { RegistrationPage } from './pages/RegistrationPage'
 import { StudentsPage } from './pages/StudentsPage'
 
 export function App() {
+  const [pathname, setPathname] = useState<string>(() => window.location.pathname)
+  const portal = resolvePortalFromPath(pathname)
+
   const [session, setSession] = useState<PortalSession | null>(null)
-  const [activeTab, setActiveTab] = useState<NavTab>('dashboard')
+  const [activeTab, setActiveTab] = useState<NavTab>(portal.defaultTab)
   const [seeding, setSeeding] = useState(false)
   const [refreshKey, setRefreshKey] = useState(0)
   const [toast, setToast] = useState<{ type: 'success' | 'error' | 'info'; message: string } | null>(null)
+
+  useEffect(() => {
+    const onPopState = () => {
+      const nextPath = window.location.pathname
+      setPathname(nextPath)
+      setSession(null)
+      setActiveTab(resolvePortalFromPath(nextPath).defaultTab)
+    }
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [])
 
   const notify = useCallback((type: 'success' | 'error' | 'info', message: string) => {
     setToast({ type, message })
@@ -49,12 +64,10 @@ export function App() {
   if (!session) {
     return (
       <LoginPage
+        portal={portal}
         onLogin={(s) => {
           setSession(s)
-          if (s.role === 'STUDENT') setActiveTab('registration')
-          else if (s.role === 'FINANCE') setActiveTab('finance')
-          else if (s.role === 'DEAN') setActiveTab('exams')
-          else setActiveTab('dashboard')
+          setActiveTab(portal.defaultTab)
         }}
         onSeedMmust={handleSeedMmust}
       />
@@ -64,6 +77,8 @@ export function App() {
   return (
     <Layout
       session={session}
+      allowedTabs={portal.allowedTabs}
+      portalTitle={portal.title}
       onLogout={() => setSession(null)}
       activeTab={activeTab}
       onTabChange={setActiveTab}

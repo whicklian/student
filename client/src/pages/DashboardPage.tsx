@@ -22,10 +22,12 @@ interface Props {
 export const DashboardPage: React.FC<Props> = ({ events, onNavigate, refreshKey }) => {
   const [health, setHealth] = useState<any>(null)
   const [finReport, setFinReport] = useState<any>(null)
+  const [metrics, setMetrics] = useState<any>(null)
 
   useEffect(() => {
     api.health().then(setHealth).catch(() => {})
     api.getFinancialReport().then(setFinReport).catch(() => {})
+    api.getMetrics().then(setMetrics).catch(() => {})
   }, [refreshKey, events.length])
 
   const counts = health?.repository_counts || {}
@@ -62,19 +64,25 @@ export const DashboardPage: React.FC<Props> = ({ events, onNavigate, refreshKey 
             </p>
           </div>
         </div>
-        <div className="bg-white/10 backdrop-blur-xs rounded-xl p-4 text-xs space-y-1.5 border border-white/15 shrink-0 min-w-52">
-          <div className="text-[#F5D061] font-bold uppercase tracking-wider">System Diagnostics</div>
+        <div className="bg-white/10 backdrop-blur-xs rounded-xl p-4 text-xs space-y-1.5 border border-white/15 shrink-0 min-w-60">
+          <div className="text-[#F5D061] font-bold uppercase tracking-wider">Real-Time Redis &amp; P99 SLA</div>
           <div className="flex justify-between gap-4">
-            <span className="text-slate-300">Status</span>
-            <span className="font-semibold text-emerald-300 uppercase">{health?.status || 'Connecting'}</span>
+            <span className="text-slate-300">Redis Pub/Sub</span>
+            <span className={`font-semibold ${metrics?.redis?.connected ? 'text-emerald-300' : 'text-amber-300'}`}>
+              {metrics?.redis?.connected ? `CONNECTED (${metrics.redis.ping_ms}ms)` : 'IN-MEMORY'}
+            </span>
           </div>
           <div className="flex justify-between gap-4">
-            <span className="text-slate-300">Institution</span>
-            <span className="font-semibold">{health?.institution_code || 'MMUST'}</span>
+            <span className="text-slate-300">Latency P50 / P99</span>
+            <span className="font-mono font-semibold text-white">
+              {metrics?.latency?.p50_ms ?? 0}ms / {metrics?.latency?.p99_ms ?? 0}ms
+            </span>
           </div>
           <div className="flex justify-between gap-4">
-            <span className="text-slate-300">Storage</span>
-            <span className="font-semibold">{health?.storage_backend || 'in_memory'}</span>
+            <span className="text-slate-300">P99 SLA (&le;100ms)</span>
+            <span className={`font-bold ${metrics?.latency?.p99_sla_passed !== false ? 'text-emerald-300' : 'text-red-300'}`}>
+              {metrics?.latency?.p99_sla_passed !== false ? 'PASS' : 'BREACH'}
+            </span>
           </div>
         </div>
       </div>
