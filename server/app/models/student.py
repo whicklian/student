@@ -1,7 +1,7 @@
 """Student domain model representing enrolled learners."""
 
 from datetime import date
-from typing import Optional
+from typing import List, Optional
 from pydantic import EmailStr, Field
 from app.core.constants import Gender, StudentStatus
 from app.models.base import BaseEntity
@@ -22,6 +22,10 @@ class Student(BaseEntity):
     programme_id: str = Field(..., description="Foreign key reference to enrolled Programme.")
     current_study_year: int = Field(default=1, ge=1, le=7, description="Current study year (1, 2, 3, etc.).")
     student_status: StudentStatus = Field(default=StudentStatus.ACTIVE, description="Academic status.")
+    administrative_holds: List[str] = Field(
+        default_factory=list,
+        description="Active administrative holds (e.g. Library Hold, Disciplinary Hold) blocking graduation."
+    )
 
     @property
     def full_name(self) -> str:
