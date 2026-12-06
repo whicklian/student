@@ -42,6 +42,7 @@ export function useRealtimeEvents(onEvent?: (ev: RealtimeEvent) => void) {
       'DEPARTMENT_CREATED',
       'PROGRAMME_CREATED',
       'STUDENT_ADMITTED',
+      'STUDENT_DELETED',
       'STUDENT_STATUS_CHANGED',
       'ADMINISTRATIVE_HOLD_ADDED',
       'ADMINISTRATIVE_HOLD_REMOVED',
