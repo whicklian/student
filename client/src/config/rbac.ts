@@ -103,6 +103,30 @@ export const DEFAULT_RBAC_MATRIX: Record<PortalRole, Permission[]> = {
   ADMIN: ALL_PERMISSIONS.map((p) => p.key),
 }
 
-export function hasPermission(role: PortalRole, permission: Permission, matrix = DEFAULT_RBAC_MATRIX): boolean {
-  return (matrix[role] || []).includes(permission)
+const RBAC_STORAGE_KEY = 'mmust_rbac_matrix_v1'
+
+export function loadRbacMatrix(): Record<PortalRole, Permission[]> {
+  try {
+    const raw = localStorage.getItem(RBAC_STORAGE_KEY)
+    if (raw) {
+      const parsed = JSON.parse(raw)
+      return { ...DEFAULT_RBAC_MATRIX, ...parsed }
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return DEFAULT_RBAC_MATRIX
+}
+
+export function saveRbacMatrix(matrix: Record<PortalRole, Permission[]>): void {
+  try {
+    localStorage.setItem(RBAC_STORAGE_KEY, JSON.stringify(matrix))
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function hasPermission(role: PortalRole, permission: Permission, matrix?: Record<PortalRole, Permission[]>): boolean {
+  const active = matrix || loadRbacMatrix()
+  return (active[role] || []).includes(permission)
 }

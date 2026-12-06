@@ -20,6 +20,7 @@ import {
 } from 'lucide-react'
 import { api } from '../api/client'
 import type { NavTab } from '../components/Layout'
+import { hasPermission } from '../config/rbac'
 import { ExamCardDocument } from '../components/documents/ExamCardDocument'
 import { StudentIdCardDocument } from '../components/documents/StudentIdCardDocument'
 import { TranscriptDocument } from '../components/documents/TranscriptDocument'
@@ -304,8 +305,15 @@ export const StudentWorkspace: React.FC<Props> = ({ activeTab, studentRegNo, onN
     }
   }
 
-  // ---- TAB: MY HOME (To-Do, KPIs, Helpful Links & Support) ----
+  // ---- TAB: MY HOME (All 6 Student Portal Sections Visible & Interactive!) ----
   if (activeTab === 'dashboard') {
+    const canTodo = hasPermission('STUDENT', 'student.todo')
+    const canReg = hasPermission('STUDENT', 'student.register_units')
+    const canFin = hasPermission('STUDENT', 'student.pay_fees')
+    const canDocs = hasPermission('STUDENT', 'student.documents')
+    const canGrades = hasPermission('STUDENT', 'student.view_own_grades')
+    const canSupport = hasPermission('STUDENT', 'student.support_ticket')
+
     return (
       <div className="space-y-6">
         {/* Student Hero Banner */}
@@ -330,138 +338,265 @@ export const StudentWorkspace: React.FC<Props> = ({ activeTab, studentRegNo, onN
           </div>
         </div>
 
-        {/* KPI Summary Row */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
-            <div className="text-xs uppercase font-semibold text-slate-500">Registered Units</div>
-            <div className="text-2xl font-bold text-[#003366] mt-1">{activeRegs.length}</div>
-            <div className="text-xs text-slate-500 mt-0.5">{years[0]?.name || '2025/2026'}</div>
-          </div>
-          <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
-            <div className="text-xs uppercase font-semibold text-slate-500">CWA / CGPA</div>
-            <div className="text-2xl font-bold text-[#003366] mt-1">{cum?.cwa ?? 0}%</div>
-            <div className="text-xs text-slate-500 mt-0.5">CGPA: {cum?.cgpa ?? 0} · {classification?.classification || '—'}</div>
-          </div>
-          <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
-            <div className="text-xs uppercase font-semibold text-slate-500">Fee Balance</div>
-            <div className={`text-xl font-bold mt-1 ${clearance?.is_financially_cleared ? 'text-emerald-700' : 'text-red-600'}`}>
-              {clearance?.is_financially_cleared ? 'CLEARED' : `KES ${Number(clearance?.outstanding_balance || 0).toLocaleString()}`}
-            </div>
-            <div className="text-xs text-slate-500 mt-0.5">Paid: KES {Number(clearance?.total_paid || 0).toLocaleString()}</div>
-          </div>
-          <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
-            <div className="text-xs uppercase font-semibold text-slate-500">Document Checklist</div>
-            <div className="text-2xl font-bold text-emerald-700 mt-1">
-              {checklist.filter((d) => d.received).length} / {checklist.length}
-            </div>
-            <div className="text-xs text-slate-500 mt-0.5">{missingDocs.length} pending upload(s)</div>
-          </div>
-        </div>
-
-        {/* Two Columns: Prioritized To-Do List + Helpful Links & Support */}
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
-          {/* To-Do & Tasks */}
-          <div className="lg:col-span-3 bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 font-bold text-slate-800">
-                <ListChecks className="w-5 h-5 text-[#003366]" />
-                <span>My To-Do &amp; Urgent Tasks</span>
+        {/* 1. To-Do & Urgent Tasks + 2. Academics & Registration */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {canTodo && (
+            <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2 font-bold text-slate-800">
+                  <ListChecks className="w-5 h-5 text-[#003366]" />
+                  <span>1. To-Do &amp; Urgent Tasks</span>
+                </div>
+                <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                  {todos.length} pending
+                </span>
               </div>
-              <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
-                {todos.length} pending
-              </span>
-            </div>
-            {todos.length === 0 ? (
-              <div className="p-6 rounded-xl bg-emerald-50 border border-emerald-200 text-center text-sm text-emerald-800 font-medium">
-                <CheckCircle2 className="w-6 h-6 mx-auto mb-1 text-emerald-600" />
-                You&apos;re all caught up! No urgent tasks remaining.
-              </div>
-            ) : (
-              <div className="space-y-2.5">
-                {todos.map((t) => (
-                  <div
-                    key={t.id}
-                    className={`p-3.5 rounded-xl border flex flex-wrap items-center justify-between gap-3 ${
-                      t.urgent ? 'bg-amber-50/70 border-amber-200' : 'bg-slate-50 border-slate-200'
-                    }`}
-                  >
-                    <div className="flex items-start gap-2.5">
-                      <AlertCircle className={`w-4 h-4 shrink-0 mt-0.5 ${t.urgent ? 'text-amber-700' : 'text-slate-500'}`} />
-                      <div>
-                        <div className="font-bold text-sm text-slate-900">{t.title}</div>
-                        <div className="text-xs text-slate-600 mt-0.5">{t.detail}</div>
-                      </div>
-                    </div>
-                    <button
-                      onClick={t.onAction}
-                      className="px-3.5 py-1.5 rounded-lg bg-[#003366] hover:bg-[#002248] text-[#F7DC6F] text-xs font-bold cursor-pointer shrink-0"
+              {todos.length === 0 ? (
+                <div className="p-5 rounded-xl bg-emerald-50 border border-emerald-200 text-center text-sm text-emerald-800 font-medium">
+                  <CheckCircle2 className="w-5 h-5 mx-auto mb-1 text-emerald-600" />
+                  All urgent tasks completed!
+                </div>
+              ) : (
+                <div className="space-y-2.5">
+                  {todos.map((t) => (
+                    <div
+                      key={t.id}
+                      className={`p-3 rounded-xl border flex flex-wrap items-center justify-between gap-2 ${
+                        t.urgent ? 'bg-amber-50/70 border-amber-200' : 'bg-slate-50 border-slate-200'
+                      }`}
                     >
-                      {t.actionLabel}
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+                      <div className="flex items-start gap-2">
+                        <AlertCircle className={`w-4 h-4 shrink-0 mt-0.5 ${t.urgent ? 'text-amber-700' : 'text-slate-500'}`} />
+                        <div>
+                          <div className="font-bold text-xs text-slate-900">{t.title}</div>
+                          <div className="text-[11px] text-slate-600">{t.detail}</div>
+                        </div>
+                      </div>
+                      <button
+                        onClick={t.onAction}
+                        className="px-3 py-1.5 rounded-lg bg-[#003366] hover:bg-[#002248] text-[#F7DC6F] text-xs font-bold cursor-pointer shrink-0"
+                      >
+                        {t.actionLabel}
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
 
-          {/* Helpful Links & Support Request */}
-          <div className="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-4">
-            <div>
-              <div className="flex items-center gap-2 font-bold text-slate-800 mb-2.5">
-                <HelpCircle className="w-5 h-5 text-[#007BB6]" />
-                <span>Helpful MMUST Links</span>
-              </div>
-              <div className="grid grid-cols-2 gap-2 text-xs">
-                <a href="https://elearning.mmust.ac.ke" target="_blank" rel="noreferrer" className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 hover:border-[#007BB6] flex items-center justify-between font-semibold text-[#003366]">
-                  eLearning LMS <ExternalLink className="w-3.5 h-3.5" />
-                </a>
-                <a href="https://library.mmust.ac.ke" target="_blank" rel="noreferrer" className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 hover:border-[#007BB6] flex items-center justify-between font-semibold text-[#003366]">
-                  MMUST Library <ExternalLink className="w-3.5 h-3.5" />
-                </a>
-                <a href="https://www.mmust.ac.ke" target="_blank" rel="noreferrer" className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 hover:border-[#007BB6] flex items-center justify-between font-semibold text-[#003366]">
-                  Academic Calendar <ExternalLink className="w-3.5 h-3.5" />
-                </a>
-                <button onClick={() => onNavigate('documents')} className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 hover:border-[#007BB6] flex items-center justify-between font-semibold text-[#003366] cursor-pointer">
-                  Print Exam Card <Printer className="w-3.5 h-3.5" />
+          {canReg && (
+            <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2 font-bold text-slate-800">
+                  <BookOpen className="w-5 h-5 text-[#007BB6]" />
+                  <span>2. Academics &amp; Registration</span>
+                </div>
+                <button
+                  onClick={() => onNavigate('registration')}
+                  className="text-xs font-bold text-[#007BB6] hover:underline cursor-pointer"
+                >
+                  Manage Registration &rarr;
                 </button>
               </div>
+              {activeRegs.length === 0 ? (
+                <div className="p-4 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-between gap-3">
+                  <div className="text-xs text-blue-900">
+                    <strong>Course selection incomplete:</strong> You have not registered for any units in {years[0]?.name || '2025/2026'}.
+                  </div>
+                  <button
+                    onClick={() => onNavigate('registration')}
+                    className="px-3 py-1.5 rounded-lg bg-[#007BB6] text-white text-xs font-bold cursor-pointer shrink-0"
+                  >
+                    Register Now
+                  </button>
+                </div>
+              ) : (
+                <div className="divide-y divide-slate-100 text-xs">
+                  {activeRegs.slice(0, 5).map((r) => (
+                    <div key={r.id} className="py-2 flex justify-between items-center">
+                      <span>
+                        <strong className="font-mono text-[#003366] mr-1.5">{courseMap[r.course_unit_id]?.course_code}</strong>
+                        {courseMap[r.course_unit_id]?.course_name}
+                      </span>
+                      <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">{r.status}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
+          )}
+        </div>
 
-            <form onSubmit={handleSubmitTicket} className="pt-3 border-t border-slate-100 space-y-2">
-              <div className="text-xs font-bold uppercase text-slate-600">Submit a Support Request</div>
-              <select
-                value={ticketForm.category}
-                onChange={(e) => setTicketForm({ ...ticketForm, category: e.target.value })}
-                className="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs"
-              >
-                <option>IT Helpdesk</option>
-                <option>Academic Registrar</option>
-                <option>Student Finance</option>
-                <option>Dean of Students</option>
-              </select>
-              <input
-                required
-                placeholder="Subject (e.g. Missing unit on LMS)"
-                value={ticketForm.subject}
-                onChange={(e) => setTicketForm({ ...ticketForm, subject: e.target.value })}
-                className="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs"
-              />
-              <button className="w-full py-2 rounded-lg bg-[#007BB6] hover:bg-[#005F8E] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer">
-                <Send className="w-3.5 h-3.5" /> Submit Request
-              </button>
-            </form>
+        {/* 3. Finances + 4. Document Center Checklist */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {canFin && (
+            <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2 font-bold text-slate-800">
+                  <CreditCard className="w-5 h-5 text-[#1B7A3E]" />
+                  <span>3. Finances &amp; Fee Balance</span>
+                </div>
+                <button onClick={() => onNavigate('finance')} className="text-xs font-bold text-[#007BB6] hover:underline cursor-pointer">
+                  Invoices &amp; History &rarr;
+                </button>
+              </div>
+              <div className="grid grid-cols-3 gap-2 text-center">
+                <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-100">
+                  <div className="text-[10px] uppercase text-slate-500">Billed</div>
+                  <div className="font-bold text-sm">KES {Number(clearance?.total_billed || 0).toLocaleString()}</div>
+                </div>
+                <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-100">
+                  <div className="text-[10px] uppercase text-emerald-700">Paid</div>
+                  <div className="font-bold text-sm text-emerald-800">KES {Number(clearance?.total_paid || 0).toLocaleString()}</div>
+                </div>
+                <div className="p-2.5 rounded-lg bg-red-50 border border-red-100">
+                  <div className="text-[10px] uppercase text-red-700">Balance</div>
+                  <div className="font-bold text-sm text-red-800">KES {Number(clearance?.outstanding_balance || 0).toLocaleString()}</div>
+                </div>
+              </div>
+              <div className="flex items-center justify-between pt-1">
+                <span className={`text-xs font-bold ${clearance?.is_financially_cleared ? 'text-emerald-700' : 'text-red-700'}`}>
+                  {clearance?.is_financially_cleared ? 'Financially Cleared for Exams & Graduation' : 'Payment required for clearance'}
+                </span>
+                {!clearance?.is_financially_cleared && (
+                  <button
+                    onClick={handlePayNowMpesa}
+                    className="px-3.5 py-1.5 rounded-lg bg-[#1B7A3E] hover:bg-[#166634] text-white text-xs font-bold cursor-pointer"
+                  >
+                    Pay Now (M-Pesa)
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
 
-            {tickets.length > 0 && (
-              <div className="space-y-1.5">
-                {tickets.map((t) => (
-                  <div key={t.id} className="text-[11px] p-2 rounded bg-blue-50 border border-blue-100 flex justify-between">
-                    <span><strong>{t.id}</strong> ({t.category}): {t.subject}</span>
-                    <span className="font-bold text-blue-800">{t.status}</span>
+          {canDocs && (
+            <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2 font-bold text-slate-800">
+                  <FileText className="w-5 h-5 text-[#003366]" />
+                  <span>4. Document Center Checklist</span>
+                </div>
+                <button onClick={() => onNavigate('documents')} className="text-xs font-bold text-[#007BB6] hover:underline cursor-pointer">
+                  Print ID / Exam Card &rarr;
+                </button>
+              </div>
+              <div className="divide-y divide-slate-100 text-xs">
+                {checklist.map((doc) => (
+                  <div key={doc.id} className="py-2 flex items-center justify-between gap-2">
+                    <span className="font-medium text-slate-800">{doc.name}</span>
+                    <div className="flex items-center gap-2">
+                      <span className={`px-2 py-0.5 rounded-full font-bold text-[10px] ${doc.received ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700'}`}>
+                        {doc.received ? 'RECEIVED' : 'MISSING'}
+                      </span>
+                      {!doc.received && (
+                        <label className="px-2 py-0.5 rounded bg-[#007BB6] text-white font-semibold cursor-pointer">
+                          Upload
+                          <input type="file" className="hidden" onChange={(e) => handleUploadDoc(doc.id, e.target.files?.[0])} />
+                        </label>
+                      )}
+                    </div>
                   </div>
                 ))}
               </div>
-            )}
-          </div>
+            </div>
+          )}
+        </div>
+
+        {/* 5. Grades & Records + 6. Helpful Links & Support */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {canGrades && (
+            <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2 font-bold text-slate-800">
+                  <Award className="w-5 h-5 text-amber-600" />
+                  <span>5. Grades &amp; Academic Records</span>
+                </div>
+                <button
+                  onClick={() => {
+                    setDocTab('transcript')
+                    onNavigate('documents')
+                  }}
+                  className="text-xs font-bold text-[#007BB6] hover:underline cursor-pointer"
+                >
+                  View Transcript &rarr;
+                </button>
+              </div>
+              <div className="grid grid-cols-3 gap-2 text-center text-xs">
+                <div className="p-2.5 rounded-lg bg-slate-50"><span className="text-slate-500 block">CWA</span><strong className="text-base text-[#003366]">{cum?.cwa ?? 0}%</strong></div>
+                <div className="p-2.5 rounded-lg bg-slate-50"><span className="text-slate-500 block">CGPA</span><strong className="text-base text-[#003366]">{cum?.cgpa ?? 0}</strong></div>
+                <div className="p-2.5 rounded-lg bg-slate-50"><span className="text-slate-500 block">Credits</span><strong className="text-base text-emerald-700">{cum?.completed_credit_units ?? 0}/{cum?.required_credit_units ?? 0}</strong></div>
+              </div>
+              {results.length === 0 ? (
+                <p className="text-xs text-slate-400">No published semester grades yet.</p>
+              ) : (
+                <div className="divide-y divide-slate-100 text-xs">
+                  {results.slice(0, 4).map((res) => {
+                    const reg = regs.find((r) => r.id === res.course_registration_id)
+                    const cu = reg ? courseMap[reg.course_unit_id] : null
+                    return (
+                      <div key={res.id} className="py-1.5 flex justify-between">
+                        <span><strong className="font-mono text-[#003366] mr-1.5">{cu?.course_code}</strong>{cu?.course_name}</span>
+                        <span className={`font-bold ${res.is_pass ? 'text-emerald-700' : 'text-red-600'}`}>{res.total_marks}% ({res.grade})</span>
+                      </div>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+
+          {canSupport && (
+            <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-3">
+              <div className="flex items-center gap-2 font-bold text-slate-800">
+                <HelpCircle className="w-5 h-5 text-[#007BB6]" />
+                <span>6. Helpful Links &amp; Support</span>
+              </div>
+              <div className="grid grid-cols-3 gap-2 text-xs">
+                <a href="https://elearning.mmust.ac.ke" target="_blank" rel="noreferrer" className="p-2 rounded-lg bg-slate-50 border border-slate-200 hover:border-[#007BB6] flex items-center justify-between font-semibold text-[#003366]">
+                  LMS <ExternalLink className="w-3 h-3" />
+                </a>
+                <a href="https://library.mmust.ac.ke" target="_blank" rel="noreferrer" className="p-2 rounded-lg bg-slate-50 border border-slate-200 hover:border-[#007BB6] flex items-center justify-between font-semibold text-[#003366]">
+                  Library <ExternalLink className="w-3 h-3" />
+                </a>
+                <a href="https://www.mmust.ac.ke" target="_blank" rel="noreferrer" className="p-2 rounded-lg bg-slate-50 border border-slate-200 hover:border-[#007BB6] flex items-center justify-between font-semibold text-[#003366]">
+                  Calendar <ExternalLink className="w-3 h-3" />
+                </a>
+              </div>
+              <form onSubmit={handleSubmitTicket} className="flex gap-2">
+                <select
+                  value={ticketForm.category}
+                  onChange={(e) => setTicketForm({ ...ticketForm, category: e.target.value })}
+                  className="px-2 py-1.5 border border-slate-300 rounded-lg text-xs"
+                >
+                  <option>IT Helpdesk</option>
+                  <option>Registrar</option>
+                  <option>Finance</option>
+                </select>
+                <input
+                  required
+                  placeholder="Describe your support request..."
+                  value={ticketForm.subject}
+                  onChange={(e) => setTicketForm({ ...ticketForm, subject: e.target.value })}
+                  className="flex-1 px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs"
+                />
+                <button className="px-3 py-1.5 rounded-lg bg-[#007BB6] text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer">
+                  <Send className="w-3 h-3" /> Send
+                </button>
+              </form>
+              {tickets.length > 0 && (
+                <div className="space-y-1">
+                  {tickets.map((t) => (
+                    <div key={t.id} className="text-[11px] p-1.5 rounded bg-blue-50 flex justify-between">
+                      <span><strong>{t.id}</strong> ({t.category}): {t.subject}</span>
+                      <span className="font-bold text-blue-800">{t.status}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
     )
