@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import { CheckSquare, KeyRound, Shield, Square, UserCheck, UserPlus } from 'lucide-react'
 import type { NavTab } from '../components/Layout'
 import type { PortalRole } from '../config/portals'
-import { ALL_PERMISSIONS, DEFAULT_RBAC_MATRIX, type Permission } from '../config/rbac'
+import { ALL_PERMISSIONS, loadRbacMatrix, saveRbacMatrix, type Permission } from '../config/rbac'
 import type { RealtimeEvent } from '../hooks/useRealtimeEvents'
 import { DashboardPage } from '../pages/DashboardPage'
 import { DocumentsPage } from '../pages/DocumentsPage'
@@ -25,7 +25,12 @@ interface Props {
 const ROLES: PortalRole[] = ['STUDENT', 'LECTURER', 'DEAN', 'REGISTRAR', 'FINANCE', 'ADMIN']
 
 export const AdminWorkspace: React.FC<Props> = ({ activeTab, events, onNavigate, notify, refreshKey }) => {
-  const [rbac, setRbac] = useState<Record<PortalRole, Permission[]>>(DEFAULT_RBAC_MATRIX)
+  const [rbac, setRbac] = useState<Record<PortalRole, Permission[]>>(() => loadRbacMatrix())
+  const [contentQueue, setContentQueue] = useState([
+    { id: 'cnt1', source: 'School of Computing (SCI)', title: '2025/2026 Orientation Schedule Update', status: 'PENDING' },
+    { id: 'cnt2', source: 'Finance Office', title: 'Updated M-Pesa Paybill Fee Payment Guide', status: 'PENDING' },
+  ])
+  const [userSearch, setUserSearch] = useState('')
   const [users, setUsers] = useState([
     { id: 'u1', username: 'SIT/B/01-00123/2025', name: 'Wanjiku Kamau', role: 'STUDENT' as PortalRole, active: true },
     { id: 'u2', username: 'LEC/SCI/0142', name: 'Dr. Samuel Ochieng', role: 'LECTURER' as PortalRole, active: true },
@@ -39,12 +44,14 @@ export const AdminWorkspace: React.FC<Props> = ({ activeTab, events, onNavigate,
     setRbac((prev) => {
       const current = prev[role] || []
       const exists = current.includes(perm)
-      return {
+      const next = {
         ...prev,
         [role]: exists ? current.filter((p) => p !== perm) : [...current, perm],
       }
+      saveRbacMatrix(next)
+      return next
     })
-    notify('info', `Updated RBAC permission ${perm} for ${role}.`)
+    notify('info', `Saved RBAC permission ${perm} for ${role} (active immediately across portals).`)
   }
 
   const handleCreateUser = (e: React.FormEvent) => {
@@ -86,11 +93,26 @@ export const AdminWorkspace: React.FC<Props> = ({ activeTab, events, onNavigate,
       {/* User Management */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-3">
-          <h3 className="font-bold text-slate-800 flex items-center gap-2">
-            <UserCheck className="w-4 h-4 text-[#003366]" /> Institutional Accounts ({users.length})
-          </h3>
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="font-bold text-slate-800 flex items-center gap-2">
+              <UserCheck className="w-4 h-4 text-[#003366]" /> Institutional Accounts ({users.length})
+            </h3>
+            <input
+              placeholder="Search users..."
+              value={userSearch}
+              onChange={(e) => setUserSearch(e.target.value)}
+              className="px-2.5 py-1 border border-slate-300 rounded-lg text-xs"
+            />
+          </div>
           <div className="divide-y divide-slate-100 text-sm">
-            {users.map((u) => (
+            {users
+              .filter(
+                (u) =>
+                  u.name.toLowerCase().includes(userSearch.toLowerCase()) ||
+                  u.username.toLowerCase().includes(userSearch.toLowerCase()) ||
+                  u.role.toLowerCase().includes(userSearch.toLowerCase()),
+              )
+              .map((u) => (
               <div key={u.id} className="py-2.5 flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-[#003366] mr-2">{u.username}</span>
@@ -147,6 +169,45 @@ export const AdminWorkspace: React.FC<Props> = ({ activeTab, events, onNavigate,
             Create Account
           </button>
         </form>
+      </div>
+
+      {/* Content Approval Workflow */}
+      <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-3">
+        <h3 className="font-bold text-slate-800">Content Approval Workflow (Department Submissions)</h3>
+        <div className="space-y-2">
+          {contentQueue.map((item) => (
+            <div key={item.id} className="p-3 rounded-lg bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div>
+                <div className="font-bold text-slate-900">{item.title}</div>
+                <div className="text-slate-500">Submitted by: {item.source}</div>
+              </div>
+              {item.status === 'PENDING' ? (
+                <div className="flex gap-1.5">
+                  <button
+                    onClick={() => {
+                      setContentQueue((q) => q.map((x) => (x.id === item.id ? { ...x, status: 'PUBLISHED' } : x)))
+                      notify('success', `Published "${item.title}" to the university portal.`)
+                    }}
+                    className="px-3 py-1 rounded bg-emerald-600 text-white font-bold cursor-pointer"
+                  >
+                    Approve &amp; Publish
+                  </button>
+                  <button
+                    onClick={() => {
+                      setContentQueue((q) => q.map((x) => (x.id === item.id ? { ...x, status: 'REJECTED' } : x)))
+                      notify('info', `Rejected "${item.title}".`)
+                    }}
+                    className="px-3 py-1 rounded bg-red-600 text-white font-bold cursor-pointer"
+                  >
+                    Reject
+                  </button>
+                </div>
+              ) : (
+                <span className="font-bold px-2.5 py-0.5 rounded bg-emerald-100 text-emerald-800">{item.status}</span>
+              )}
+            </div>
+          ))}
+        </div>
       </div>
 
       {/* Live RBAC Matrix */}

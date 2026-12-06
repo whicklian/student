@@ -35,6 +35,10 @@ export const DeanWorkspace: React.FC<Props> = ({ activeTab, notify, refreshKey }
     { id: 'n1', dept: 'Dept. of Computer Science', title: 'MMUST Hackathon 2025 Winners Announced', status: 'PENDING' },
     { id: 'n2', dept: 'Dept. of Information Technology', title: 'New Cybersecurity Lab Opening in SPD Block', status: 'APPROVED' },
   ])
+  const [curriculumQueue, setCurriculumQueue] = useState([
+    { id: 'c1', code: 'BCS-2025-REV', title: 'BSc Computer Science — AI & Data Science Track Revision', status: 'PENDING', accreditation: 'CUE Accredited (2024–2029)' },
+    { id: 'c2', code: 'BIT-2025', title: 'BSc Information Technology — Cloud Security Elective', status: 'APPROVED', accreditation: 'CUE Accredited (2023–2028)' },
+  ])
 
   const load = async () => {
     try {
@@ -242,15 +246,36 @@ export const DeanWorkspace: React.FC<Props> = ({ activeTab, notify, refreshKey }
             ))}
           </div>
 
-          <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-2">
+          <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-2.5">
             <h3 className="font-bold text-slate-800 flex items-center gap-2">
-              <FileText className="w-4 h-4 text-[#003366]" /> Committee &amp; Policy Handbooks
+              <FileText className="w-4 h-4 text-[#003366]" /> Curriculum &amp; Program Oversight
             </h3>
-            <ul className="text-xs space-y-1.5 text-slate-600">
-              <li className="p-2 rounded bg-slate-50 flex justify-between"><span>MMUST Examination &amp; Progression Regulations (2025)</span><strong className="text-[#007BB6]">PDF</strong></li>
-              <li className="p-2 rounded bg-slate-50 flex justify-between"><span>School Academic Board Minutes — Q4 2025</span><strong className="text-[#007BB6]">PDF</strong></li>
-              <li className="p-2 rounded bg-slate-50 flex justify-between"><span>CUE Curriculum Accreditation Standards</span><strong className="text-[#007BB6]">PDF</strong></li>
-            </ul>
+            {curriculumQueue.map((c) => (
+              <div key={c.id} className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between gap-2 text-xs">
+                <div>
+                  <div className="font-bold text-slate-900">{c.code}: {c.title}</div>
+                  <div className="text-slate-500">{c.accreditation}</div>
+                </div>
+                {c.status === 'PENDING' ? (
+                  <button
+                    onClick={() => {
+                      setCurriculumQueue((q) => q.map((x) => (x.id === c.id ? { ...x, status: 'APPROVED' } : x)))
+                      notify('success', `Curriculum ${c.code} approved for Senate submission.`)
+                    }}
+                    className="px-2.5 py-1 rounded bg-[#003366] text-[#F7DC6F] font-bold cursor-pointer shrink-0"
+                  >
+                    Approve
+                  </button>
+                ) : (
+                  <span className="font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">{c.status}</span>
+                )}
+              </div>
+            ))}
+            <div className="pt-2 border-t border-slate-100 text-xs space-y-1 text-slate-600">
+              <div className="font-bold text-slate-800">Committee Rosters &amp; Policy Handbooks</div>
+              <div className="flex justify-between"><span>MMUST Examination &amp; Progression Policy (2025)</span><strong className="text-[#007BB6]">PDF</strong></div>
+              <div className="flex justify-between"><span>School Academic Board Committee Minutes — Q4</span><strong className="text-[#007BB6]">PDF</strong></div>
+            </div>
           </div>
         </div>
       </div>
