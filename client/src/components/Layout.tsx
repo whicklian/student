@@ -19,13 +19,16 @@ import type { PortalSession } from '../pages/LoginPage'
 
 export type NavTab =
   | 'dashboard'
+  | 'lecturer_home'
   | 'rbac'
   | 'institutional'
   | 'students'
   | 'registration'
   | 'exams'
   | 'grading'
+  | 'attendance'
   | 'courses'
+  | 'comms'
   | 'special_approvals'
   | 'publish'
   | 'progression'
@@ -50,12 +53,15 @@ interface LayoutProps {
 
 const NAV_ITEMS: { id: NavTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: 'dashboard', label: 'Overview & Live Feed', icon: LayoutDashboard },
+  { id: 'lecturer_home', label: 'Faculty Dashboard', icon: LayoutDashboard },
   { id: 'rbac', label: 'Users & RBAC Matrix', icon: Users },
   { id: 'institutional', label: 'Schools & Programmes', icon: Building2 },
   { id: 'students', label: 'Admissions & Holds', icon: Users },
   { id: 'registration', label: 'My Unit Registration', icon: BookOpen },
-  { id: 'grading', label: 'Marks Entry Desk', icon: ClipboardCheck },
-  { id: 'courses', label: 'My Teaching Units', icon: BookOpen },
+  { id: 'grading', label: 'Gradebook & Marks', icon: ClipboardCheck },
+  { id: 'attendance', label: 'Attendance Roster', icon: Users },
+  { id: 'courses', label: 'Courses & Materials', icon: BookOpen },
+  { id: 'comms', label: 'Comms & Exam Desk', icon: Activity },
   { id: 'special_approvals', label: 'Special Exam Approvals', icon: ClipboardCheck },
   { id: 'publish', label: 'Publish Official Results', icon: ClipboardCheck },
   { id: 'exams', label: 'Results, Supp & Special', icon: ClipboardCheck },

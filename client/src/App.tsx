@@ -105,7 +105,13 @@ export function App() {
       )}
 
       {session.role === 'LECTURER' && (
-        <LecturerWorkspace activeTab={activeTab} notify={notify} refreshKey={refreshKey} />
+        <LecturerWorkspace
+          activeTab={activeTab}
+          events={events}
+          onNavigate={setActiveTab}
+          notify={notify}
+          refreshKey={refreshKey}
+        />
       )}
 
       {session.role === 'DEAN' && (
