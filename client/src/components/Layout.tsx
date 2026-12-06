@@ -23,6 +23,10 @@ export type NavTab =
   | 'students'
   | 'registration'
   | 'exams'
+  | 'grading'
+  | 'courses'
+  | 'special_approvals'
+  | 'publish'
   | 'progression'
   | 'documents'
   | 'finance'
@@ -46,9 +50,13 @@ interface LayoutProps {
 const NAV_ITEMS: { id: NavTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: 'dashboard', label: 'Overview & Live Feed', icon: LayoutDashboard },
   { id: 'institutional', label: 'Schools & Programmes', icon: Building2 },
-  { id: 'students', label: 'Students & Admissions', icon: Users },
-  { id: 'registration', label: 'Course Registration', icon: BookOpen },
-  { id: 'exams', label: 'Exams, Supp & Special', icon: ClipboardCheck },
+  { id: 'students', label: 'Admissions & Holds', icon: Users },
+  { id: 'registration', label: 'My Unit Registration', icon: BookOpen },
+  { id: 'grading', label: 'Marks Entry Desk', icon: ClipboardCheck },
+  { id: 'courses', label: 'My Teaching Units', icon: BookOpen },
+  { id: 'special_approvals', label: 'Special Exam Approvals', icon: ClipboardCheck },
+  { id: 'publish', label: 'Publish Official Results', icon: ClipboardCheck },
+  { id: 'exams', label: 'Results, Supp & Special', icon: ClipboardCheck },
   { id: 'progression', label: 'Progression & Standing', icon: Award },
   { id: 'documents', label: 'Transcript, Exam & ID', icon: FileText },
   { id: 'finance', label: 'Fees & Clearance', icon: CreditCard },

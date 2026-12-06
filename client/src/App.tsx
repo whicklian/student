@@ -13,6 +13,10 @@ import { LoginPage, type PortalSession } from './pages/LoginPage'
 import { ProgressionPage } from './pages/ProgressionPage'
 import { RegistrationPage } from './pages/RegistrationPage'
 import { StudentsPage } from './pages/StudentsPage'
+import { DeanWorkspace } from './portals/DeanWorkspace'
+import { LecturerWorkspace } from './portals/LecturerWorkspace'
+import { RegistrarWorkspace } from './portals/RegistrarWorkspace'
+import { StudentWorkspace } from './portals/StudentWorkspace'
 
 export function App() {
   const [pathname, setPathname] = useState<string>(() => window.location.pathname)
@@ -88,17 +92,54 @@ export function App() {
       toast={toast}
       onClearToast={() => setToast(null)}
     >
-      {activeTab === 'dashboard' && (
-        <DashboardPage events={events} onNavigate={setActiveTab} refreshKey={refreshKey} />
+      {/* Dedicated Role-Specific Workspaces */}
+      {session.role === 'STUDENT' && (
+        <StudentWorkspace
+          activeTab={activeTab}
+          studentRegNo={session.username}
+          notify={notify}
+          refreshKey={refreshKey}
+        />
       )}
-      {activeTab === 'institutional' && <InstitutionalPage notify={notify} refreshKey={refreshKey} />}
-      {activeTab === 'students' && <StudentsPage notify={notify} refreshKey={refreshKey} />}
-      {activeTab === 'registration' && <RegistrationPage notify={notify} refreshKey={refreshKey} />}
-      {activeTab === 'exams' && <ExamsPage notify={notify} refreshKey={refreshKey} />}
-      {activeTab === 'progression' && <ProgressionPage notify={notify} refreshKey={refreshKey} />}
-      {activeTab === 'documents' && <DocumentsPage notify={notify} refreshKey={refreshKey} />}
-      {activeTab === 'finance' && <FinancePage notify={notify} refreshKey={refreshKey} />}
-      {activeTab === 'graduation' && <GraduationPage notify={notify} refreshKey={refreshKey} />}
+
+      {session.role === 'LECTURER' && (
+        <LecturerWorkspace activeTab={activeTab} notify={notify} refreshKey={refreshKey} />
+      )}
+
+      {session.role === 'DEAN' && (
+        <DeanWorkspace activeTab={activeTab} notify={notify} refreshKey={refreshKey} />
+      )}
+
+      {session.role === 'REGISTRAR' && (
+        <RegistrarWorkspace
+          activeTab={activeTab}
+          events={events}
+          onNavigate={setActiveTab}
+          notify={notify}
+          refreshKey={refreshKey}
+        />
+      )}
+
+      {session.role === 'FINANCE' && (
+        <>
+          {activeTab === 'finance' && <FinancePage notify={notify} refreshKey={refreshKey} />}
+          {activeTab === 'graduation' && <GraduationPage notify={notify} refreshKey={refreshKey} />}
+        </>
+      )}
+
+      {session.role === 'ADMIN' && (
+        <>
+          {activeTab === 'dashboard' && <DashboardPage events={events} onNavigate={setActiveTab} refreshKey={refreshKey} />}
+          {activeTab === 'institutional' && <InstitutionalPage notify={notify} refreshKey={refreshKey} />}
+          {activeTab === 'students' && <StudentsPage notify={notify} refreshKey={refreshKey} />}
+          {activeTab === 'registration' && <RegistrationPage notify={notify} refreshKey={refreshKey} />}
+          {activeTab === 'exams' && <ExamsPage notify={notify} refreshKey={refreshKey} />}
+          {activeTab === 'progression' && <ProgressionPage notify={notify} refreshKey={refreshKey} />}
+          {activeTab === 'documents' && <DocumentsPage notify={notify} refreshKey={refreshKey} />}
+          {activeTab === 'finance' && <FinancePage notify={notify} refreshKey={refreshKey} />}
+          {activeTab === 'graduation' && <GraduationPage notify={notify} refreshKey={refreshKey} />}
+        </>
+      )}
     </Layout>
   )
 }
