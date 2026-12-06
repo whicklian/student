@@ -8,12 +8,15 @@ from typing import Any, Dict, Generic, List, Optional, TypeVar
 from app.core.constants import RegistrationStatus, ResultStatus
 from app.models.academic_year import AcademicYear
 from app.models.assessment import Assessment
+from app.models.audit import AuditLog
 from app.models.base import BaseEntity
 from app.models.course_unit import CourseUnit
 from app.models.department import Department
+from app.models.exam import SpecialExamApplication
 from app.models.faculty import Faculty
 from app.models.fee import FeeInvoice, FeeStructure
 from app.models.graduation import GraduationAuditRecord
+from app.models.institution import Institution
 from app.models.payment import Payment
 from app.models.programme import Programme
 from app.models.progression import ProgressionDecision
@@ -25,17 +28,20 @@ from app.repositories.base import (
     AbstractRepository,
     AcademicYearRepositoryInterface,
     AssessmentRepositoryInterface,
+    AuditLogRepositoryInterface,
     CourseUnitRepositoryInterface,
     DepartmentRepositoryInterface,
     FacultyRepositoryInterface,
     FeeRepositoryInterface,
     GraduationRepositoryInterface,
+    InstitutionRepositoryInterface,
     PaymentRepositoryInterface,
     ProgrammeRepositoryInterface,
     ProgressionRepositoryInterface,
     RegistrationRepositoryInterface,
     ResultRepositoryInterface,
     SemesterRepositoryInterface,
+    SpecialExamRepositoryInterface,
     StudentRepositoryInterface,
 )
 
@@ -103,9 +109,18 @@ class InMemoryRepository(AbstractRepository[T], Generic[T]):
             return entity_id in self._storage
 
     def clear(self) -> None:
-        """Utility for test suites to reset repository state."""
         with self._lock:
             self._storage.clear()
+
+
+class InMemoryInstitutionRepository(InMemoryRepository[Institution], InstitutionRepositoryInterface):
+    def get_by_code(self, institution_code: str) -> Optional[Institution]:
+        with self._lock:
+            cleaned = institution_code.strip().upper()
+            for item in self._storage.values():
+                if item.institution_code.upper() == cleaned:
+                    return item.model_copy(deep=True)
+            return None
 
 
 class InMemoryFacultyRepository(InMemoryRepository[Faculty], FacultyRepositoryInterface):
@@ -115,6 +130,9 @@ class InMemoryFacultyRepository(InMemoryRepository[Faculty], FacultyRepositoryIn
                 if item.faculty_code.upper() == faculty_code.strip().upper():
                     return item.model_copy(deep=True)
             return None
+
+    def get_by_institution(self, institution_id: str) -> List[Faculty]:
+        return self.list(filter_by={"institution_id": institution_id})
 
 
 class InMemoryDepartmentRepository(InMemoryRepository[Department], DepartmentRepositoryInterface):
@@ -225,7 +243,7 @@ class InMemoryRegistrationRepository(InMemoryRepository[CourseRegistration], Reg
             return None
 
     def get_by_student(self, student_id: str) -> List[CourseRegistration]:
-        return self.list(filter_by={"student_id": student_id})
+        return self.list(filter_by={"student_id": student_id}, limit=10_000)
 
     def get_by_period(self, academic_year_id: str, semester_id: str) -> List[CourseRegistration]:
         with self._lock:
@@ -238,7 +256,7 @@ class InMemoryRegistrationRepository(InMemoryRepository[CourseRegistration], Reg
 
 class InMemoryAssessmentRepository(InMemoryRepository[Assessment], AssessmentRepositoryInterface):
     def get_by_registration(self, course_registration_id: str) -> List[Assessment]:
-        return self.list(filter_by={"course_registration_id": course_registration_id})
+        return self.list(filter_by={"course_registration_id": course_registration_id}, limit=1000)
 
 
 class InMemoryResultRepository(InMemoryRepository[Result], ResultRepositoryInterface):
@@ -250,13 +268,23 @@ class InMemoryResultRepository(InMemoryRepository[Result], ResultRepositoryInter
             return None
 
     def get_by_student(self, student_id: str, published_only: bool = True) -> List[Result]:
-        # Joined lookup using registration repo will be handled in ResultService;
-        # this helper returns results matching candidate ids
         with self._lock:
             results = list(self._storage.values())
             if published_only:
                 results = [r for r in results if r.result_status == ResultStatus.PUBLISHED]
             return [r.model_copy(deep=True) for r in results]
+
+
+class InMemorySpecialExamRepository(InMemoryRepository[SpecialExamApplication], SpecialExamRepositoryInterface):
+    def get_by_student(self, student_id: str) -> List[SpecialExamApplication]:
+        return self.list(filter_by={"student_id": student_id}, limit=1000)
+
+    def get_by_registration(self, course_registration_id: str) -> Optional[SpecialExamApplication]:
+        with self._lock:
+            for item in self._storage.values():
+                if item.course_registration_id == course_registration_id:
+                    return item.model_copy(deep=True)
+            return None
 
 
 class InMemoryFeeRepository(FeeRepositoryInterface):
@@ -303,6 +331,10 @@ class InMemoryFeeRepository(FeeRepositoryInterface):
                 if inv.student_id == student_id
             ]
 
+    def list_all_invoices(self) -> List[FeeInvoice]:
+        with self._lock:
+            return [inv.model_copy(deep=True) for inv in self._invoices.values()]
+
     def add_invoice(self, invoice: FeeInvoice) -> FeeInvoice:
         with self._lock:
             stored = invoice.model_copy(deep=True)
@@ -334,15 +366,15 @@ class InMemoryPaymentRepository(InMemoryRepository[Payment], PaymentRepositoryIn
             return None
 
     def get_by_invoice(self, invoice_id: str) -> List[Payment]:
-        return self.list(filter_by={"invoice_id": invoice_id})
+        return self.list(filter_by={"invoice_id": invoice_id}, limit=1000)
 
     def get_by_student(self, student_id: str) -> List[Payment]:
-        return self.list(filter_by={"student_id": student_id})
+        return self.list(filter_by={"student_id": student_id}, limit=1000)
 
 
 class InMemoryProgressionRepository(InMemoryRepository[ProgressionDecision], ProgressionRepositoryInterface):
     def get_by_student(self, student_id: str) -> List[ProgressionDecision]:
-        return self.list(filter_by={"student_id": student_id})
+        return self.list(filter_by={"student_id": student_id}, limit=1000)
 
     def get_latest_by_student(self, student_id: str) -> Optional[ProgressionDecision]:
         with self._lock:
@@ -358,10 +390,21 @@ class InMemoryProgressionRepository(InMemoryRepository[ProgressionDecision], Pro
 class InMemoryGraduationRepository(InMemoryRepository[GraduationAuditRecord], GraduationRepositoryInterface):
     def get_by_student(self, student_id: str) -> Optional[GraduationAuditRecord]:
         with self._lock:
-            for item in self._storage.values():
-                if item.student_id == student_id:
-                    return item.model_copy(deep=True)
-            return None
+            records = [item for item in self._storage.values() if item.student_id == student_id]
+            if not records:
+                return None
+            records.sort(key=lambda r: r.audited_at, reverse=True)
+            return records[0].model_copy(deep=True)
 
     def list_eligible(self) -> List[GraduationAuditRecord]:
-        return self.list(filter_by={"eligibility_status": "ELIGIBLE"})
+        return self.list(filter_by={"eligibility_status": "ELIGIBLE"}, limit=10_000)
+
+
+class InMemoryAuditLogRepository(InMemoryRepository[AuditLog], AuditLogRepositoryInterface):
+    def get_recent(self, limit: int = 50, entity_type: Optional[str] = None) -> List[AuditLog]:
+        with self._lock:
+            logs = list(self._storage.values())
+            if entity_type:
+                logs = [l for l in logs if l.entity_type.lower() == entity_type.lower()]
+            logs.sort(key=lambda l: l.event_timestamp, reverse=True)
+            return [l.model_copy(deep=True) for l in logs[:limit]]

@@ -6,12 +6,15 @@ from abc import ABC, abstractmethod
 from typing import Any, Dict, Generic, List, Optional, TypeVar
 from app.models.academic_year import AcademicYear
 from app.models.assessment import Assessment
+from app.models.audit import AuditLog
 from app.models.base import BaseEntity
 from app.models.course_unit import CourseUnit
 from app.models.department import Department
+from app.models.exam import SpecialExamApplication
 from app.models.faculty import Faculty
 from app.models.fee import FeeInvoice, FeeStructure
 from app.models.graduation import GraduationAuditRecord
+from app.models.institution import Institution
 from app.models.payment import Payment
 from app.models.programme import Programme
 from app.models.progression import ProgressionDecision
@@ -28,7 +31,6 @@ class AbstractRepository(ABC, Generic[T]):
 
     @abstractmethod
     def get(self, entity_id: str) -> Optional[T]:
-        """Retrieve entity by primary ID."""
         pass
 
     @abstractmethod
@@ -38,40 +40,42 @@ class AbstractRepository(ABC, Generic[T]):
         skip: int = 0,
         limit: int = 100
     ) -> List[T]:
-        """List entities matching optional filter criteria with pagination."""
         pass
 
     @abstractmethod
     def add(self, entity: T) -> T:
-        """Persist a new entity."""
         pass
 
     @abstractmethod
     def update(self, entity: T) -> T:
-        """Update an existing entity."""
         pass
 
     @abstractmethod
     def delete(self, entity_id: str) -> bool:
-        """Remove entity by ID."""
         pass
 
     @abstractmethod
     def count(self, filter_by: Optional[Dict[str, Any]] = None) -> int:
-        """Count entities matching optional criteria."""
         pass
 
     @abstractmethod
     def exists(self, entity_id: str) -> bool:
-        """Check whether an entity exists."""
         pass
 
 
-# Domain Specific Repository Interfaces
+class InstitutionRepositoryInterface(AbstractRepository[Institution], ABC):
+    @abstractmethod
+    def get_by_code(self, institution_code: str) -> Optional[Institution]:
+        pass
+
 
 class FacultyRepositoryInterface(AbstractRepository[Faculty], ABC):
     @abstractmethod
     def get_by_code(self, faculty_code: str) -> Optional[Faculty]:
+        pass
+
+    @abstractmethod
+    def get_by_institution(self, institution_id: str) -> List[Faculty]:
         pass
 
 
@@ -175,6 +179,16 @@ class ResultRepositoryInterface(AbstractRepository[Result], ABC):
         pass
 
 
+class SpecialExamRepositoryInterface(AbstractRepository[SpecialExamApplication], ABC):
+    @abstractmethod
+    def get_by_student(self, student_id: str) -> List[SpecialExamApplication]:
+        pass
+
+    @abstractmethod
+    def get_by_registration(self, course_registration_id: str) -> Optional[SpecialExamApplication]:
+        pass
+
+
 class FeeRepositoryInterface(ABC):
     @abstractmethod
     def get_structure(self, structure_id: str) -> Optional[FeeStructure]:
@@ -198,6 +212,10 @@ class FeeRepositoryInterface(ABC):
 
     @abstractmethod
     def list_invoices_by_student(self, student_id: str) -> List[FeeInvoice]:
+        pass
+
+    @abstractmethod
+    def list_all_invoices(self) -> List[FeeInvoice]:
         pass
 
     @abstractmethod
@@ -240,4 +258,10 @@ class GraduationRepositoryInterface(AbstractRepository[GraduationAuditRecord], A
 
     @abstractmethod
     def list_eligible(self) -> List[GraduationAuditRecord]:
+        pass
+
+
+class AuditLogRepositoryInterface(AbstractRepository[AuditLog], ABC):
+    @abstractmethod
+    def get_recent(self, limit: int = 50, entity_type: Optional[str] = None) -> List[AuditLog]:
         pass

@@ -2,37 +2,43 @@
 Abstracts the storage engine so future Supabase PostgreSQL repositories can be configured centrally.
 """
 
-from app.core.config import settings
+from app.core.events import event_bus
 from app.repositories.base import (
     AcademicYearRepositoryInterface,
     AssessmentRepositoryInterface,
+    AuditLogRepositoryInterface,
     CourseUnitRepositoryInterface,
     DepartmentRepositoryInterface,
     FacultyRepositoryInterface,
     FeeRepositoryInterface,
     GraduationRepositoryInterface,
+    InstitutionRepositoryInterface,
     PaymentRepositoryInterface,
     ProgrammeRepositoryInterface,
     ProgressionRepositoryInterface,
     RegistrationRepositoryInterface,
     ResultRepositoryInterface,
     SemesterRepositoryInterface,
+    SpecialExamRepositoryInterface,
     StudentRepositoryInterface,
 )
 from app.repositories.in_memory import (
     InMemoryAcademicYearRepository,
     InMemoryAssessmentRepository,
+    InMemoryAuditLogRepository,
     InMemoryCourseUnitRepository,
     InMemoryDepartmentRepository,
     InMemoryFacultyRepository,
     InMemoryFeeRepository,
     InMemoryGraduationRepository,
+    InMemoryInstitutionRepository,
     InMemoryPaymentRepository,
     InMemoryProgrammeRepository,
     InMemoryProgressionRepository,
     InMemoryRegistrationRepository,
     InMemoryResultRepository,
     InMemorySemesterRepository,
+    InMemorySpecialExamRepository,
     InMemoryStudentRepository,
 )
 
@@ -41,9 +47,7 @@ class RepositoryContainer:
     """Singleton container managing active repository instances across the application."""
 
     def __init__(self):
-        # Initial storage engine: In-Memory
-        # In future phases, conditional initialization based on settings.STORAGE_BACKEND
-        # e.g., if settings.STORAGE_BACKEND == "supabase": use Postgres repositories.
+        self.institutions: InstitutionRepositoryInterface = InMemoryInstitutionRepository()
         self.faculties: FacultyRepositoryInterface = InMemoryFacultyRepository()
         self.departments: DepartmentRepositoryInterface = InMemoryDepartmentRepository()
         self.programmes: ProgrammeRepositoryInterface = InMemoryProgrammeRepository()
@@ -54,14 +58,17 @@ class RepositoryContainer:
         self.registrations: RegistrationRepositoryInterface = InMemoryRegistrationRepository()
         self.assessments: AssessmentRepositoryInterface = InMemoryAssessmentRepository()
         self.results: ResultRepositoryInterface = InMemoryResultRepository()
+        self.special_exams: SpecialExamRepositoryInterface = InMemorySpecialExamRepository()
         self.fees: FeeRepositoryInterface = InMemoryFeeRepository()
         self.payments: PaymentRepositoryInterface = InMemoryPaymentRepository()
         self.progressions: ProgressionRepositoryInterface = InMemoryProgressionRepository()
         self.graduations: GraduationRepositoryInterface = InMemoryGraduationRepository()
+        self.audit_logs: AuditLogRepositoryInterface = InMemoryAuditLogRepository()
 
     def reset_all(self) -> None:
         """Helper to clear all repositories during test cycles."""
         for repo in [
+            self.institutions,
             self.faculties,
             self.departments,
             self.programmes,
@@ -72,17 +79,19 @@ class RepositoryContainer:
             self.registrations,
             self.assessments,
             self.results,
+            self.special_exams,
             self.payments,
             self.progressions,
             self.graduations,
+            self.audit_logs,
         ]:
             if hasattr(repo, "clear"):
                 repo.clear()
         if hasattr(self.fees, "clear"):
             self.fees.clear()
+        event_bus.clear()
 
 
-# Global container instance
 container = RepositoryContainer()
 
 
