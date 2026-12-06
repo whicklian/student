@@ -85,7 +85,7 @@ export const Layout: React.FC<LayoutProps> = ({
         {/* MMUST Crest & Branding */}
         <div className="p-5 border-b border-white/10 flex items-center gap-3.5 bg-gradient-to-b from-[#002B5B] to-[#001D3D]">
           <img
-            src="/static/mmust-badge.svg"
+            src="/static/mmust-logo.png"
             alt="MMUST Official Crest"
             className="w-12 h-14 object-contain drop-shadow-md shrink-0"
           />

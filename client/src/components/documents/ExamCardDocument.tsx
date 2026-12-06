@@ -32,7 +32,7 @@ export const ExamCardDocument: React.FC<ExamCardDocumentProps> = ({
     <div className="print-document relative bg-white rounded-xl border-2 border-[#003366] p-7 shadow-sm text-slate-900 overflow-hidden">
       {/* Subtle Watermark */}
       <img
-        src="/static/mmust-badge.svg"
+        src="/static/mmust-logo.png"
         alt=""
         aria-hidden="true"
         className="pointer-events-none select-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-72 h-72 opacity-[0.04]"
@@ -42,7 +42,7 @@ export const ExamCardDocument: React.FC<ExamCardDocumentProps> = ({
         {/* Header */}
         <div className="flex items-center justify-between border-b-2 border-[#003366] pb-4 gap-4">
           <div className="flex items-center gap-3.5">
-            <img src="/static/mmust-badge.svg" alt="MMUST Crest" className="w-16 h-16 object-contain shrink-0" />
+            <img src="/static/mmust-logo.png" alt="MMUST Crest" className="w-16 h-16 object-contain shrink-0" />
             <div>
               <h1 className="font-serif-institutional text-lg font-bold text-[#003366] uppercase leading-tight">
                 Masinde Muliro University of Science and Technology

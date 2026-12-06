@@ -75,7 +75,7 @@ def create_application() -> FastAPI:
         title=settings.APP_NAME,
         version=settings.APP_VERSION,
         description=(
-            "![MMUST Official Badge](/static/mmust-badge.svg)\n\n"
+            "![MMUST Official Badge](/static/mmust-logo.png)\n\n"
             f"### {settings.INSTITUTION_NAME} ({settings.INSTITUTION_CODE}) — *{settings.INSTITUTION_MOTTO}*\n\n"
             "Real-Time University Student Academic Progression & Management Backend automating:\n"
             "- **Institutions, Schools/Faculties, Departments & Programmes**\n"
@@ -125,7 +125,7 @@ def create_application() -> FastAPI:
         return get_swagger_ui_html(
             openapi_url=app.openapi_url or "/openapi.json",
             title=f"{settings.INSTITUTION_CODE} — API Documentation",
-            swagger_favicon_url="/static/mmust-badge.svg",
+            swagger_favicon_url="/static/mmust-logo.png",
         )
 
     @app.exception_handler(UniversityException)
@@ -195,7 +195,7 @@ def create_application() -> FastAPI:
                 "version": settings.APP_VERSION,
                 "institution": f"{settings.INSTITUTION_NAME} ({settings.INSTITUTION_CODE})",
                 "motto": settings.INSTITUTION_MOTTO,
-                "badge_url": "/static/mmust-badge.svg",
+                "badge_url": "/static/mmust-logo.png",
                 "environment": settings.ENVIRONMENT,
                 "storage_backend": settings.STORAGE_BACKEND,
                 "docs_url": "/docs",

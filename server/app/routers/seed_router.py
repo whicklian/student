@@ -133,7 +133,7 @@ def seed_mmust_data(container: RepositoryContainer = Depends(get_container)):
 
     return APIResponse(
         data={
-            "institution": {"id": inst.id, "code": inst.institution_code, "name": inst.institution_name, "badge_url": "/static/mmust-badge.svg"},
+            "institution": {"id": inst.id, "code": inst.institution_code, "name": inst.institution_name, "badge_url": "/static/mmust-logo.png"},
             "schools": [sci.faculty_code, sebe.faculty_code, sbe.faculty_code],
             "departments": [dept_cs.department_code, dept_it.department_code],
             "programme_id": prog_bcs.id,

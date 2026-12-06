@@ -18,7 +18,7 @@ export const TranscriptDocument: React.FC<TranscriptDocumentProps> = ({ transcri
     <div className="print-document relative bg-white rounded-xl border-2 border-[#003366]/25 p-8 shadow-sm text-slate-900 overflow-hidden">
       {/* Subtle Watermark */}
       <img
-        src="/static/mmust-badge.svg"
+        src="/static/mmust-logo.png"
         alt=""
         aria-hidden="true"
         className="pointer-events-none select-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 opacity-[0.045]"
@@ -28,7 +28,7 @@ export const TranscriptDocument: React.FC<TranscriptDocumentProps> = ({ transcri
         {/* Official Institutional Header */}
         <div className="text-center border-b-2 border-[#003366] pb-4 space-y-1.5">
           <img
-            src="/static/mmust-badge.svg"
+            src="/static/mmust-logo.png"
             alt="MMUST Official Crest"
             className="w-20 h-20 mx-auto object-contain"
           />
@@ -175,7 +175,7 @@ export const TranscriptDocument: React.FC<TranscriptDocumentProps> = ({ transcri
 
           <div className="text-center flex flex-col items-center justify-center">
             <div className="w-24 h-24 rounded-full border-2 border-dashed border-[#003366]/50 flex flex-col items-center justify-center p-2 text-center">
-              <img src="/static/mmust-badge.svg" alt="MMUST Seal" className="w-10 h-10 opacity-40" />
+              <img src="/static/mmust-logo.png" alt="MMUST Seal" className="w-10 h-10 opacity-40" />
               <span className="text-[8px] font-bold uppercase text-[#003366]/70 mt-0.5 leading-tight">
                 Official Registrar Stamp
               </span>

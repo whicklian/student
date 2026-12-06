@@ -179,7 +179,7 @@ export const StudentWorkspace: React.FC<Props> = ({ activeTab, studentRegNo, not
       <div className="space-y-6">
         <div className="rounded-2xl bg-gradient-to-r from-[#003366] via-[#00558C] to-[#007BB6] text-white p-6 shadow-lg flex flex-wrap items-center justify-between gap-5 border-b-4 border-[#D4AF37]">
           <div className="flex items-center gap-4">
-            <img src="/static/mmust-badge.svg" alt="MMUST" className="w-16 h-16 object-contain" />
+            <img src="/static/mmust-logo.png" alt="MMUST" className="w-16 h-16 object-contain" />
             <div>
               <div className="text-xs font-bold uppercase tracking-widest text-[#F7DC6F]">
                 Student Self-Service Dashboard

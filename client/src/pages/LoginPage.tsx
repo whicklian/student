@@ -58,7 +58,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ portal, onLogin, onSeedMmu
         {/* Header & Official MMUST Seal */}
         <div className="relative z-10 flex items-center gap-4">
           <img
-            src="/static/mmust-badge.svg"
+            src="/static/mmust-logo.png"
             alt="MMUST Official Institutional Seal"
             className="w-20 h-20 object-contain drop-shadow-xl shrink-0"
           />
@@ -109,7 +109,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ portal, onLogin, onSeedMmu
         <div className="w-full max-w-md bg-white rounded-2xl shadow-xl border border-slate-200 p-8 space-y-6">
           <div className="text-center space-y-2">
             <img
-              src="/static/mmust-badge.svg"
+              src="/static/mmust-logo.png"
               alt="MMUST Badge"
               className="w-16 h-16 mx-auto object-contain"
             />

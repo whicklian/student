@@ -32,7 +32,7 @@ export const StudentIdCardDocument: React.FC<StudentIdCardDocumentProps> = ({
         <div className="w-[340px] h-[214px] rounded-2xl overflow-hidden border-2 border-[#003366] shadow-lg bg-white flex flex-col justify-between relative shrink-0">
           {/* Top MMUST Navy/Blue Header */}
           <div className="bg-gradient-to-r from-[#003366] via-[#00558C] to-[#007BB6] text-white px-3.5 py-2 flex items-center gap-2.5 border-b-2 border-[#D4AF37]">
-            <img src="/static/mmust-badge.svg" alt="MMUST Seal" className="w-10 h-10 object-contain shrink-0" />
+            <img src="/static/mmust-logo.png" alt="MMUST Seal" className="w-10 h-10 object-contain shrink-0" />
             <div className="min-w-0 leading-tight">
               <div className="font-serif-institutional text-[10.5px] font-bold tracking-wide uppercase">
                 Masinde Muliro University
@@ -101,7 +101,7 @@ export const StudentIdCardDocument: React.FC<StudentIdCardDocumentProps> = ({
                 <div className="border-b border-slate-700 h-5" />
                 <div className="font-bold text-[8px] text-[#003366] mt-0.5">REGISTRAR (ACADEMIC AFFAIRS)</div>
               </div>
-              <img src="/static/mmust-badge.svg" alt="MMUST" className="w-8 h-8 opacity-80 shrink-0" />
+              <img src="/static/mmust-logo.png" alt="MMUST" className="w-8 h-8 opacity-80 shrink-0" />
             </div>
 
             {/* SVG Barcode */}

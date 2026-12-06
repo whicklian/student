@@ -47,7 +47,7 @@ export const DashboardPage: React.FC<Props> = ({ events, onNavigate, refreshKey 
       <div className="rounded-2xl bg-gradient-to-r from-[#002248] via-[#003366] to-[#1B7A3E] text-white p-6 shadow-lg flex flex-col md:flex-row items-center justify-between gap-6 border-b-4 border-[#D4AF37]">
         <div className="flex items-center gap-5">
           <img
-            src="/static/mmust-badge.svg"
+            src="/static/mmust-logo.png"
             alt="MMUST Crest"
             className="w-20 h-24 object-contain drop-shadow-lg shrink-0"
           />
