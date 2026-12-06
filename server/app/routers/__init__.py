@@ -10,6 +10,7 @@ from app.routers.progression_router import router as progression_router
 from app.routers.registration_router import router as registration_router
 from app.routers.reporting_router import router as reporting_router
 from app.routers.result_router import router as result_router
+from app.routers.seed_router import router as seed_router
 from app.routers.student_router import router as student_router
 
 __all__ = [
@@ -24,4 +25,5 @@ __all__ = [
     "finance_router",
     "graduation_router",
     "reporting_router",
+    "seed_router",
 ]

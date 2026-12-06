@@ -1,14 +1,17 @@
 """FastAPI Application Entry Point.
-University Student Academic Progression & Management System Backend.
-Configures middleware, exception handlers, documentation, and API routing.
+MMUST — University Student Academic Progression & Management System Backend.
+Configures middleware, static MMUST badge assets, custom Swagger UI, exception handlers, and API routing.
 """
 
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import AsyncGenerator
 from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.openapi.docs import get_swagger_ui_html
+from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.core.config import settings
 from app.core.exceptions import UniversityException
@@ -24,12 +27,14 @@ from app.routers import (
     registration_router,
     reporting_router,
     result_router,
+    seed_router,
     student_router,
 )
 
+STATIC_DIR = Path(__file__).resolve().parent / "static"
 
 OPENAPI_TAGS = [
-    {"name": "System Health & Diagnostics", "description": "Liveness probes, readiness checks, and system statistics."},
+    {"name": "System Health & Diagnostics", "description": "Liveness probes, readiness checks, MMUST data seeder, and system statistics."},
     {"name": "Faculties & Institutional Structure", "description": "Institutions, Schools, Faculties, Colleges, and Institutes."},
     {"name": "Departments", "description": "Department management under parent Schools/Faculties."},
     {"name": "Academic Programmes", "description": "Degree and diploma curricula, required credit units, and configurable regulations."},
@@ -56,19 +61,20 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     """Application lifespan context manager for startup and shutdown hooks."""
     print(f"[*] Starting {settings.APP_NAME} v{settings.APP_VERSION}")
     print(f"[*] Environment: {settings.ENVIRONMENT} | Storage Backend: {settings.STORAGE_BACKEND}")
-    print(f"[*] Institution: {settings.INSTITUTION_NAME} ({settings.INSTITUTION_CODE})")
+    print(f"[*] Institution: {settings.INSTITUTION_NAME} ({settings.INSTITUTION_CODE}) — {settings.INSTITUTION_MOTTO}")
     yield
     print(f"[*] Shutting down {settings.APP_NAME}")
 
 
 def create_application() -> FastAPI:
-    """FastAPI application factory configuring docs, middleware, and exception handlers."""
+    """FastAPI application factory configuring MMUST branding, docs, middleware, and exception handlers."""
     app = FastAPI(
         title=settings.APP_NAME,
         version=settings.APP_VERSION,
         description=(
-            "### Real-Time University Student Academic Progression & Management Backend\n\n"
-            "End-to-end university backend automating:\n"
+            "![MMUST Official Badge](/static/mmust-badge.svg)\n\n"
+            f"### {settings.INSTITUTION_NAME} ({settings.INSTITUTION_CODE}) — *{settings.INSTITUTION_MOTTO}*\n\n"
+            "Real-Time University Student Academic Progression & Management Backend automating:\n"
             "- **Institutions, Schools/Faculties, Departments & Programmes**\n"
             "- **Student Admission, Enrolment & Administrative Holds**\n"
             "- **Course Registration** with Study-Year Guards & Duplicate Prevention\n"
@@ -80,11 +86,15 @@ def create_application() -> FastAPI:
             "- **Official Transcripts, Institutional Reports & Live Real-Time SSE Event Stream**"
         ),
         openapi_tags=OPENAPI_TAGS,
-        docs_url="/docs",
+        docs_url=None,
         redoc_url="/redoc",
         openapi_url="/openapi.json",
         lifespan=lifespan,
     )
+
+    # Mount static assets (MMUST SVG badge)
+    if STATIC_DIR.exists():
+        app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
     app.add_middleware(
         CORSMiddleware,
@@ -93,6 +103,15 @@ def create_application() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+
+    # Custom Swagger UI with MMUST badge favicon
+    @app.get("/docs", include_in_schema=False)
+    async def custom_swagger_ui_html() -> HTMLResponse:
+        return get_swagger_ui_html(
+            openapi_url=app.openapi_url or "/openapi.json",
+            title=f"{settings.INSTITUTION_CODE} — API Documentation",
+            swagger_favicon_url="/static/mmust-badge.svg",
+        )
 
     @app.exception_handler(UniversityException)
     async def university_exception_handler(request: Request, exc: UniversityException):
@@ -160,16 +179,19 @@ def create_application() -> FastAPI:
                 "system": settings.APP_NAME,
                 "version": settings.APP_VERSION,
                 "institution": f"{settings.INSTITUTION_NAME} ({settings.INSTITUTION_CODE})",
+                "motto": settings.INSTITUTION_MOTTO,
+                "badge_url": "/static/mmust-badge.svg",
                 "environment": settings.ENVIRONMENT,
                 "storage_backend": settings.STORAGE_BACKEND,
                 "docs_url": "/docs",
                 "redoc_url": "/redoc",
                 "openapi_url": "/openapi.json",
                 "api_prefix": settings.API_V1_PREFIX,
+                "seed_mmust_endpoint": f"{settings.API_V1_PREFIX}/seed/mmust",
                 "realtime_events_stream": f"{settings.API_V1_PREFIX}/events/stream",
                 "status": "online",
             },
-            message="Welcome to the University Student Academic Progression & Management Backend.",
+            message=f"Welcome to {settings.INSTITUTION_NAME} ({settings.INSTITUTION_CODE}) Academic Progression Backend.",
         )
 
     # Mount health at root & API v1
@@ -178,6 +200,7 @@ def create_application() -> FastAPI:
 
     # Mount all domain routers under /api/v1
     for domain_router in (
+        seed_router,
         institutional_router,
         student_router,
         academic_router,
