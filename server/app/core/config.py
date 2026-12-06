@@ -16,7 +16,7 @@ class Settings(BaseSettings):
         extra="ignore"
     )
 
-    APP_NAME: str = "MMUST Student Academic Progression & Management System"
+    APP_NAME: str = "MMUST — University Student Academic Progression & Management System"
     APP_VERSION: str = "1.0.0"
     ENVIRONMENT: str = "development"
     DEBUG: bool = True
