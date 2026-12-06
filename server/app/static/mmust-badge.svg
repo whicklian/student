@@ -1,48 +1,52 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 240" width="120" height="131" role="img" aria-label="MMUST Official Crest Badge">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="140" height="140" role="img" aria-label="MMUST Official Institutional Seal">
   <defs>
-    <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#003366"/>
-      <stop offset="100%" stop-color="#001F4D"/>
+    <linearGradient id="mmustBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#007BB6"/>
+      <stop offset="100%" stop-color="#003366"/>
     </linearGradient>
-    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#F5D061"/>
+    <linearGradient id="mmustGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F7DC6F"/>
       <stop offset="50%" stop-color="#D4AF37"/>
-      <stop offset="100%" stop-color="#A67C00"/>
+      <stop offset="100%" stop-color="#9A7D0A"/>
     </linearGradient>
+    <path id="topArc" d="M 32,120 A 88,88 0 1,1 208,120" />
+    <path id="bottomArc" d="M 204,132 A 86,86 0 0,1 36,132" />
   </defs>
 
-  <!-- Outer Gold Shield -->
-  <path d="M110 10 L200 42 L200 122 C200 178 160 214 110 230 C60 214 20 178 20 122 L20 42 Z"
-        fill="url(#goldGrad)" stroke="#7A5C00" stroke-width="2.5"/>
+  <!-- Outer Gold Seal Ring -->
+  <circle cx="120" cy="120" r="114" fill="url(#mmustGold)" stroke="#7A5C00" stroke-width="2.5"/>
+  <!-- Outer MMUST Blue Ring -->
+  <circle cx="120" cy="120" r="106" fill="url(#mmustBlue)"/>
+  <!-- Inner White Ring -->
+  <circle cx="120" cy="120" r="76" fill="#FFFFFF" stroke="url(#mmustGold)" stroke-width="3"/>
 
-  <!-- Inner Navy Shield -->
-  <path d="M110 20 L190 49 L190 120 C190 170 155 203 110 218 C65 203 30 170 30 120 L30 49 Z"
-        fill="url(#shieldGrad)"/>
+  <!-- Circular Institution Text -->
+  <text font-family="Georgia, serif" font-size="11.5" font-weight="bold" fill="#FFFFFF" letter-spacing="1.2">
+    <textPath href="#topArc" startOffset="50%" text-anchor="middle">MASINDE MULIRO UNIVERSITY</textPath>
+  </text>
+  <text font-family="Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#F7DC6F" letter-spacing="1">
+    <textPath href="#bottomArc" startOffset="50%" text-anchor="middle">OF SCIENCE &amp; TECHNOLOGY</textPath>
+  </text>
 
-  <!-- Top Green & Gold Banner Band -->
-  <path d="M30 49 L110 20 L190 49 L190 76 L30 76 Z" fill="#1B7A3E" opacity="0.92"/>
-  <line x1="30" y1="76" x2="190" y2="76" stroke="url(#goldGrad)" stroke-width="3"/>
+  <!-- Inner Shield Emblem -->
+  <path d="M120 58 L166 74 L166 118 C166 149 145 168 120 178 C95 168 74 149 74 118 L74 74 Z"
+        fill="url(#mmustBlue)" stroke="url(#mmustGold)" stroke-width="3"/>
 
-  <!-- Top Acronym -->
-  <text x="110" y="61" text-anchor="middle" font-family="Georgia, serif" font-size="22" font-weight="bold" fill="#FFFFFF" letter-spacing="3">MMUST</text>
+  <!-- Green Top Band on Shield -->
+  <path d="M76 75 L120 60 L164 75 L164 92 L76 92 Z" fill="#1B7A3E"/>
+  <text x="120" y="86" text-anchor="middle" font-family="Georgia, serif" font-size="13" font-weight="bold" fill="#FFFFFF" letter-spacing="2">MMUST</text>
 
-  <!-- Center Emblem: Open Book + Gear / Torch of Science & Technology -->
-  <!-- Gear ring -->
-  <circle cx="110" cy="116" r="24" fill="none" stroke="url(#goldGrad)" stroke-width="3.5" stroke-dasharray="6 4"/>
-  <circle cx="110" cy="116" r="16" fill="#002654" stroke="#F5D061" stroke-width="1.5"/>
-  <!-- Torch flame -->
-  <path d="M110 102 C115 108 117 113 110 121 C103 113 105 108 110 102 Z" fill="#F5D061"/>
-  <rect x="108" y="120" width="4" height="10" rx="1" fill="#D4AF37"/>
+  <!-- Gear & Torch of Science and Technology -->
+  <circle cx="120" cy="117" r="16" fill="none" stroke="url(#mmustGold)" stroke-width="3" stroke-dasharray="5 3"/>
+  <path d="M120 105 C124 110 126 114 120 120 C114 114 116 110 120 105 Z" fill="#F7DC6F"/>
+  <rect x="118.5" y="119" width="3" height="8" rx="1" fill="#D4AF37"/>
 
   <!-- Open Book -->
-  <path d="M68 145 Q90 137 110 146 Q130 137 152 145 L148 168 Q129 161 110 169 Q91 161 72 168 Z"
-        fill="#FFFFFF" stroke="url(#goldGrad)" stroke-width="2"/>
-  <line x1="110" y1="146" x2="110" y2="169" stroke="#003366" stroke-width="1.8"/>
+  <path d="M90 136 Q105 130 120 137 Q135 130 150 136 L147 152 Q134 147 120 154 Q106 147 93 152 Z"
+        fill="#FFFFFF" stroke="url(#mmustGold)" stroke-width="1.5"/>
+  <line x1="120" y1="137" x2="120" y2="154" stroke="#003366" stroke-width="1.5"/>
 
-  <!-- Motto Ribbon -->
-  <path d="M44 179 L176 179 L166 198 L110 206 L54 198 Z" fill="url(#goldGrad)"/>
-  <text x="110" y="193" text-anchor="middle" font-family="Arial, sans-serif" font-size="8.5" font-weight="bold" fill="#001F4D" letter-spacing="0.6">UNIVERSITY OF CHOICE</text>
-
-  <!-- Subtle Subtitle -->
-  <text x="110" y="135" text-anchor="middle" font-family="Arial, sans-serif" font-size="6.5" font-weight="bold" fill="#F5D061" letter-spacing="0.8">SCIENCE &amp; TECH</text>
+  <!-- Motto Banner -->
+  <rect x="58" y="166" width="124" height="17" rx="8.5" fill="url(#mmustGold)" stroke="#7A5C00" stroke-width="1"/>
+  <text x="120" y="177.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="8.2" font-weight="bold" fill="#001F4D" letter-spacing="0.8">UNIVERSITY OF CHOICE</text>
 </svg>
