@@ -2,8 +2,10 @@
 Provides a clear, layered error handling mechanism.
 """
 
-from typing import Any, Dict, Optional
+from typing import Any, Optional
 from fastapi import status
+
+HTTP_422 = getattr(status, "HTTP_422_UNPROCESSABLE_CONTENT", 422)
 
 
 class UniversityException(Exception):
@@ -54,7 +56,7 @@ class BusinessRuleViolationError(UniversityException):
         super().__init__(
             message=message,
             error_code=error_code,
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=HTTP_422,
             details=details,
         )
 
@@ -66,7 +68,7 @@ class AcademicRegulationError(UniversityException):
         super().__init__(
             message=message,
             error_code=f"ACADEMIC_REGULATION_{rule_name.upper()}",
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=HTTP_422,
             details=details,
         )
 

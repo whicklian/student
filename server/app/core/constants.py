@@ -1,5 +1,5 @@
 """Domain enumerations and constants for the University System.
-All statuses, award types, assessment categories, and academic classifications are centralized here.
+All statuses, award types, assessment categories, exam sitting types, and academic classifications are centralized here.
 """
 
 from enum import Enum
@@ -10,6 +10,14 @@ class EntityStatus(str, Enum):
     ACTIVE = "ACTIVE"
     INACTIVE = "INACTIVE"
     ARCHIVED = "ARCHIVED"
+
+
+class AcademicUnitType(str, Enum):
+    """Type of institutional academic unit (School, Faculty, College, Institute)."""
+    SCHOOL = "SCHOOL"
+    FACULTY = "FACULTY"
+    COLLEGE = "COLLEGE"
+    INSTITUTE = "INSTITUTE"
 
 
 class StudentStatus(str, Enum):
@@ -53,7 +61,31 @@ class RegistrationStatus(str, Enum):
     CANCELLED = "CANCELLED"
     REPEATED = "REPEATED"
     SUPPLEMENTARY = "SUPPLEMENTARY"
+    SPECIAL_EXAM = "SPECIAL_EXAM"
     AUDIT = "AUDIT"
+
+
+class ExamSittingType(str, Enum):
+    """Classification of an examination sitting."""
+    REGULAR = "REGULAR"
+    SUPPLEMENTARY = "SUPPLEMENTARY"
+    SPECIAL = "SPECIAL"
+    RETAKE = "RETAKE"
+
+
+class SpecialExamStatus(str, Enum):
+    """Approval workflow status for special examination applications."""
+    APPLIED = "APPLIED"
+    APPROVED = "APPROVED"
+    REJECTED = "REJECTED"
+    COMPLETED = "COMPLETED"
+
+
+class RepeatAttemptPolicy(str, Enum):
+    """Institutional policy for resolving multiple attempts of the same course unit."""
+    LATEST_ATTEMPT = "LATEST_ATTEMPT"
+    HIGHEST_MARK = "HIGHEST_MARK"
+    CAPPED_SUPPLEMENTARY = "CAPPED_SUPPLEMENTARY"
 
 
 class AssessmentType(str, Enum):
@@ -64,6 +96,7 @@ class AssessmentType(str, Enum):
     PRACTICAL = "PRACTICAL"
     EXAMINATION = "EXAMINATION"
     SUPPLEMENTARY_EXAMINATION = "SUPPLEMENTARY_EXAMINATION"
+    SPECIAL_EXAMINATION = "SPECIAL_EXAMINATION"
 
 
 class ResultStatus(str, Enum):
@@ -80,8 +113,11 @@ class ProgressionOutcome(str, Enum):
     """Academic progression standing decisions."""
     PROGRESSED = "PROGRESSED"
     PROGRESSED_WITH_OUTSTANDING = "PROGRESSED_WITH_OUTSTANDING"
+    SUPPLEMENTARY_REQUIRED = "SUPPLEMENTARY_REQUIRED"
+    SPECIAL_EXAM_PENDING = "SPECIAL_EXAM_PENDING"
     ACADEMIC_PROBATION = "ACADEMIC_PROBATION"
     REPEAT_SEMESTER = "REPEAT_SEMESTER"
+    REPEAT_YEAR = "REPEAT_YEAR"
     REPEAT_COURSE_UNIT = "REPEAT_COURSE_UNIT"
     SUSPENDED_ACADEMIC_REVIEW = "SUSPENDED_ACADEMIC_REVIEW"
     COMPLETED = "COMPLETED"
@@ -93,6 +129,7 @@ class FeeCategory(str, Enum):
     TUITION = "TUITION"
     REGISTRATION = "REGISTRATION"
     EXAMINATION = "EXAMINATION"
+    SUPPLEMENTARY_EXAM = "SUPPLEMENTARY_EXAM"
     LIBRARY = "LIBRARY"
     LABORATORY = "LABORATORY"
     DEVELOPMENT = "DEVELOPMENT"
@@ -106,6 +143,7 @@ class InvoiceStatus(str, Enum):
     PENDING = "PENDING"
     PARTIALLY_PAID = "PARTIALLY_PAID"
     PAID = "PAID"
+    OVERPAID = "OVERPAID"
     CANCELLED = "CANCELLED"
     WAIVED = "WAIVED"
 
