@@ -29,6 +29,11 @@ class Settings(BaseSettings):
     # Storage abstraction: "in_memory" | "supabase" | "postgresql"
     STORAGE_BACKEND: str = "in_memory"
 
+    # Real-Time Redis Pub/Sub & Caching
+    REDIS_URL: str = "redis://127.0.0.1:6379/0"
+    REDIS_CHANNEL: str = "mmust:realtime:events"
+    REDIS_ENABLED: bool = True
+
     # Future Supabase / PostgreSQL configuration
     DATABASE_URL: str | None = None
     SUPABASE_URL: str | None = None
