@@ -88,7 +88,11 @@ class FinanceService:
         if self.container.fees.get_invoice_by_number(inv_no):
             raise DuplicateEntityError("FeeInvoice", "invoice_number", inv_no)
 
-        total = sum((item.amount for item in items), Decimal("0.00"))
+        normalized_items = [
+            item if isinstance(item, FeeItem) else FeeItem(**item)
+            for item in items
+        ]
+        total = sum((item.amount for item in normalized_items), Decimal("0.00"))
         invoice = FeeInvoice(
             student_id=student_id,
             invoice_number=inv_no,
@@ -99,7 +103,7 @@ class FinanceService:
             outstanding_amount=total,
             due_date=due_date,
             status=InvoiceStatus.PAID if total == Decimal("0.00") else InvoiceStatus.PENDING,
-            items=items,
+            items=normalized_items,
         )
         saved = self.container.fees.add_invoice(invoice)
         self.audit.record(
