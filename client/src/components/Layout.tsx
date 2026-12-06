@@ -20,6 +20,12 @@ import type { PortalSession } from '../pages/LoginPage'
 export type NavTab =
   | 'dashboard'
   | 'lecturer_home'
+  | 'admin_home'
+  | 'admin_users'
+  | 'admin_rbac'
+  | 'admin_structure'
+  | 'admin_content'
+  | 'admin_reports'
   | 'rbac'
   | 'institutional'
   | 'students'
@@ -54,6 +60,12 @@ interface LayoutProps {
 const NAV_ITEMS: { id: NavTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: 'dashboard', label: 'Overview & Live Feed', icon: LayoutDashboard },
   { id: 'lecturer_home', label: 'Faculty Dashboard', icon: LayoutDashboard },
+  { id: 'admin_home', label: 'System Command Center', icon: LayoutDashboard },
+  { id: 'admin_users', label: 'User Management', icon: Users },
+  { id: 'admin_rbac', label: 'RBAC Policy Matrix', icon: ClipboardCheck },
+  { id: 'admin_structure', label: 'Academic Structure', icon: Building2 },
+  { id: 'admin_content', label: 'Content Approvals', icon: FileText },
+  { id: 'admin_reports', label: 'Audit & System Reports', icon: Activity },
   { id: 'rbac', label: 'Users & RBAC Matrix', icon: Users },
   { id: 'institutional', label: 'Schools & Programmes', icon: Building2 },
   { id: 'students', label: 'Admissions & Holds', icon: Users },

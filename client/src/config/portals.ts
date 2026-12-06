@@ -86,14 +86,14 @@ export const PORTAL_CONFIGS: Record<PortalRole, PortalConfig> = {
     path: '/admin',
     role: 'ADMIN',
     title: 'System Administrator & VC Command Center',
-    subtitle: 'Full University Oversight, Redis Real-Time Telemetry & P99 Latency SLA Monitoring',
+    subtitle: 'User Management, Live RBAC Matrix, Academic Structure, Content Approvals, Audit Logs & Real-Time Redis/P99 Telemetry',
     badgeLabel: 'SYSTEM ADMIN',
     credentialLabel: 'Administrator Username',
     defaultUsername: 'ADMIN/MMUST/001',
     defaultDisplayName: 'Chief ICT Administrator',
     accentGradient: 'from-[#111827] via-[#002B5B] to-[#007BB6]',
-    allowedTabs: ['rbac', 'dashboard', 'institutional', 'students', 'registration', 'exams', 'progression', 'documents', 'finance', 'graduation'],
-    defaultTab: 'rbac',
+    allowedTabs: ['admin_home', 'admin_users', 'admin_rbac', 'admin_structure', 'admin_content', 'admin_reports'],
+    defaultTab: 'admin_home',
   },
 }
 
