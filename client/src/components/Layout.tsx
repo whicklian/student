@@ -30,6 +30,8 @@ export type NavTab =
 
 interface LayoutProps {
   session: PortalSession
+  allowedTabs: NavTab[]
+  portalTitle: string
   onLogout: () => void
   activeTab: NavTab
   onTabChange: (tab: NavTab) => void
@@ -55,6 +57,8 @@ const NAV_ITEMS: { id: NavTab; label: string; icon: React.ComponentType<{ classN
 
 export const Layout: React.FC<LayoutProps> = ({
   session,
+  allowedTabs,
+  portalTitle,
   onLogout,
   activeTab,
   onTabChange,
@@ -65,6 +69,7 @@ export const Layout: React.FC<LayoutProps> = ({
   onClearToast,
   children,
 }) => {
+  const visibleNavItems = NAV_ITEMS.filter((item) => allowedTabs.includes(item.id))
   return (
     <div className="min-h-screen flex bg-slate-100 text-slate-900">
       {/* Official MMUST Navy Sidebar */}
@@ -85,9 +90,9 @@ export const Layout: React.FC<LayoutProps> = ({
           </div>
         </div>
 
-        {/* Navigation Links */}
+        {/* Navigation Links (Filtered by Role / Rank) */}
         <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-          {NAV_ITEMS.map((item) => {
+          {visibleNavItems.map((item) => {
             const Icon = item.icon
             const isActive = activeTab === item.id
             return (
@@ -141,10 +146,10 @@ export const Layout: React.FC<LayoutProps> = ({
         <header className="h-16 bg-white border-b border-slate-200 px-6 flex items-center justify-between sticky top-0 z-20 shadow-xs">
           <div className="flex items-center gap-3">
             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#002B5B] text-[#F5D061]">
-              UNIVERSITY OF CHOICE
+              {session.role} · {session.portalPath}
             </span>
             <h1 className="text-base font-bold text-slate-800 hidden sm:block">
-              Academic Progression &amp; Management System
+              {portalTitle}
             </h1>
           </div>
           <div className="flex items-center gap-3">

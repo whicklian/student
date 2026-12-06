@@ -141,6 +141,7 @@ export const api = {
   getProgressionReport: () => request<any>('/reports/progression'),
   getGraduationReport: () => request<any>('/reports/graduation'),
 
-  // Real-time Audit
+  // Real-time Audit & Telemetry
   getRecentEvents: () => request<any[]>('/events/recent?limit=40'),
+  getMetrics: () => request<any>('/metrics'),
 }
