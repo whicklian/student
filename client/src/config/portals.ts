@@ -92,7 +92,7 @@ export const PORTAL_CONFIGS: Record<PortalRole, PortalConfig> = {
     defaultUsername: 'ADMIN/MMUST/001',
     defaultDisplayName: 'Chief ICT Administrator',
     accentGradient: 'from-[#111827] via-[#002B5B] to-[#007BB6]',
-    allowedTabs: ['dashboard', 'institutional', 'students', 'registration', 'exams', 'progression', 'documents', 'finance', 'graduation'],
+    allowedTabs: ['dashboard', 'rbac', 'institutional', 'students', 'registration', 'exams', 'progression', 'documents', 'finance', 'graduation'],
     defaultTab: 'dashboard',
   },
 }

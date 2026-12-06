@@ -13,6 +13,7 @@ import { LoginPage, type PortalSession } from './pages/LoginPage'
 import { ProgressionPage } from './pages/ProgressionPage'
 import { RegistrationPage } from './pages/RegistrationPage'
 import { StudentsPage } from './pages/StudentsPage'
+import { AdminWorkspace } from './portals/AdminWorkspace'
 import { DeanWorkspace } from './portals/DeanWorkspace'
 import { LecturerWorkspace } from './portals/LecturerWorkspace'
 import { RegistrarWorkspace } from './portals/RegistrarWorkspace'
@@ -97,6 +98,7 @@ export function App() {
         <StudentWorkspace
           activeTab={activeTab}
           studentRegNo={session.username}
+          onNavigate={setActiveTab}
           notify={notify}
           refreshKey={refreshKey}
         />
@@ -128,17 +130,13 @@ export function App() {
       )}
 
       {session.role === 'ADMIN' && (
-        <>
-          {activeTab === 'dashboard' && <DashboardPage events={events} onNavigate={setActiveTab} refreshKey={refreshKey} />}
-          {activeTab === 'institutional' && <InstitutionalPage notify={notify} refreshKey={refreshKey} />}
-          {activeTab === 'students' && <StudentsPage notify={notify} refreshKey={refreshKey} />}
-          {activeTab === 'registration' && <RegistrationPage notify={notify} refreshKey={refreshKey} />}
-          {activeTab === 'exams' && <ExamsPage notify={notify} refreshKey={refreshKey} />}
-          {activeTab === 'progression' && <ProgressionPage notify={notify} refreshKey={refreshKey} />}
-          {activeTab === 'documents' && <DocumentsPage notify={notify} refreshKey={refreshKey} />}
-          {activeTab === 'finance' && <FinancePage notify={notify} refreshKey={refreshKey} />}
-          {activeTab === 'graduation' && <GraduationPage notify={notify} refreshKey={refreshKey} />}
-        </>
+        <AdminWorkspace
+          activeTab={activeTab}
+          events={events}
+          onNavigate={setActiveTab}
+          notify={notify}
+          refreshKey={refreshKey}
+        />
       )}
     </Layout>
   )

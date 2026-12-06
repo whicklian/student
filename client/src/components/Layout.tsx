@@ -19,6 +19,7 @@ import type { PortalSession } from '../pages/LoginPage'
 
 export type NavTab =
   | 'dashboard'
+  | 'rbac'
   | 'institutional'
   | 'students'
   | 'registration'
@@ -49,6 +50,7 @@ interface LayoutProps {
 
 const NAV_ITEMS: { id: NavTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: 'dashboard', label: 'Overview & Live Feed', icon: LayoutDashboard },
+  { id: 'rbac', label: 'Users & RBAC Matrix', icon: Users },
   { id: 'institutional', label: 'Schools & Programmes', icon: Building2 },
   { id: 'students', label: 'Admissions & Holds', icon: Users },
   { id: 'registration', label: 'My Unit Registration', icon: BookOpen },
