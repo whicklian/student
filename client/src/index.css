@@ -3,6 +3,7 @@
 :root {
   --mmust-navy: #002B5B;
   --mmust-navy-dark: #001B3A;
+  --mmust-blue: #007BB6;
   --mmust-gold: #D4AF37;
   --mmust-green: #1B7A3E;
 }
@@ -13,4 +14,53 @@ body {
 
 .font-serif-institutional {
   font-family: Georgia, "Times New Roman", serif;
+}
+
+/* Strict Print Isolation:
+   When printing an official document (Transcript, Exam Card, or Student ID),
+   hide the entire app chrome (sidebar, header, buttons, tabs, alerts)
+   and render ONLY the active .print-document cleanly with exact colors. */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 10mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Hide everything by default */
+  body * {
+    visibility: hidden !important;
+  }
+
+  /* Show ONLY the active printable official document and its children */
+  .print-document,
+  .print-document * {
+    visibility: visible !important;
+  }
+
+  .print-document {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    z-index: 9999 !important;
+  }
+
+  .no-print {
+    display: none !important;
+    visibility: hidden !important;
+  }
 }
