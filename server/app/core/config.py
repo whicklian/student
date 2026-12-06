@@ -16,7 +16,7 @@ class Settings(BaseSettings):
         extra="ignore"
     )
 
-    APP_NAME: str = "University Student Academic Progression & Management System"
+    APP_NAME: str = "MMUST Student Academic Progression & Management System"
     APP_VERSION: str = "1.0.0"
     ENVIRONMENT: str = "development"
     DEBUG: bool = True
@@ -34,11 +34,12 @@ class Settings(BaseSettings):
     SUPABASE_URL: str | None = None
     SUPABASE_KEY: str | None = None
 
-    # Academic & Institutional Defaults
-    INSTITUTION_NAME: str = "National University of Science and Technology"
-    INSTITUTION_CODE: str = "NUST"
-    DEFAULT_CURRENCY: str = "UGX"
-    DEFAULT_PASSING_MARK: float = 50.0
+    # Academic & Institutional Defaults (MMUST)
+    INSTITUTION_NAME: str = "Masinde Muliro University of Science and Technology"
+    INSTITUTION_CODE: str = "MMUST"
+    INSTITUTION_MOTTO: str = "University of Choice"
+    DEFAULT_CURRENCY: str = "KES"
+    DEFAULT_PASSING_MARK: float = 40.0
 
 
 @lru_cache()

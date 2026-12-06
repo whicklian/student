@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 240" width="120" height="131" role="img" aria-label="MMUST Official Crest Badge">
+  <defs>
+    <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#003366"/>
+      <stop offset="100%" stop-color="#001F4D"/>
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F5D061"/>
+      <stop offset="50%" stop-color="#D4AF37"/>
+      <stop offset="100%" stop-color="#A67C00"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer Gold Shield -->
+  <path d="M110 10 L200 42 L200 122 C200 178 160 214 110 230 C60 214 20 178 20 122 L20 42 Z"
+        fill="url(#goldGrad)" stroke="#7A5C00" stroke-width="2.5"/>
+
+  <!-- Inner Navy Shield -->
+  <path d="M110 20 L190 49 L190 120 C190 170 155 203 110 218 C65 203 30 170 30 120 L30 49 Z"
+        fill="url(#shieldGrad)"/>
+
+  <!-- Top Green & Gold Banner Band -->
+  <path d="M30 49 L110 20 L190 49 L190 76 L30 76 Z" fill="#1B7A3E" opacity="0.92"/>
+  <line x1="30" y1="76" x2="190" y2="76" stroke="url(#goldGrad)" stroke-width="3"/>
+
+  <!-- Top Acronym -->
+  <text x="110" y="61" text-anchor="middle" font-family="Georgia, serif" font-size="22" font-weight="bold" fill="#FFFFFF" letter-spacing="3">MMUST</text>
+
+  <!-- Center Emblem: Open Book + Gear / Torch of Science & Technology -->
+  <!-- Gear ring -->
+  <circle cx="110" cy="116" r="24" fill="none" stroke="url(#goldGrad)" stroke-width="3.5" stroke-dasharray="6 4"/>
+  <circle cx="110" cy="116" r="16" fill="#002654" stroke="#F5D061" stroke-width="1.5"/>
+  <!-- Torch flame -->
+  <path d="M110 102 C115 108 117 113 110 121 C103 113 105 108 110 102 Z" fill="#F5D061"/>
+  <rect x="108" y="120" width="4" height="10" rx="1" fill="#D4AF37"/>
+
+  <!-- Open Book -->
+  <path d="M68 145 Q90 137 110 146 Q130 137 152 145 L148 168 Q129 161 110 169 Q91 161 72 168 Z"
+        fill="#FFFFFF" stroke="url(#goldGrad)" stroke-width="2"/>
+  <line x1="110" y1="146" x2="110" y2="169" stroke="#003366" stroke-width="1.8"/>
+
+  <!-- Motto Ribbon -->
+  <path d="M44 179 L176 179 L166 198 L110 206 L54 198 Z" fill="url(#goldGrad)"/>
+  <text x="110" y="193" text-anchor="middle" font-family="Arial, sans-serif" font-size="8.5" font-weight="bold" fill="#001F4D" letter-spacing="0.6">UNIVERSITY OF CHOICE</text>
+
+  <!-- Subtle Subtitle -->
+  <text x="110" y="135" text-anchor="middle" font-family="Arial, sans-serif" font-size="6.5" font-weight="bold" fill="#F5D061" letter-spacing="0.8">SCIENCE &amp; TECH</text>
+</svg>
