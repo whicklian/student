@@ -62,3 +62,9 @@ def add_hold(student_id: str, payload: AdministrativeHoldRequest, service: Stude
 def remove_hold(student_id: str, payload: AdministrativeHoldRequest, service: StudentService = Depends(get_service)):
     student = service.remove_administrative_hold(student_id, payload.hold_reason, actor=payload.actor)
     return APIResponse(data=student, message="Administrative hold removed.")
+
+
+@router.delete("/students/{student_id}", response_model=APIResponse[Student])
+def delete_student(student_id: str, service: StudentService = Depends(get_service)):
+    student = service.delete_student(student_id)
+    return APIResponse(data=student, message=f"Student {student.registration_number} deleted.")

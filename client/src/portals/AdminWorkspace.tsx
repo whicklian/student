@@ -15,6 +15,7 @@ import {
   Server,
   Shield,
   Square,
+  Trash2,
   UserCheck,
   UserPlus,
   Users,
@@ -188,6 +189,28 @@ export const AdminWorkspace: React.FC<Props> = ({ activeTab, events, onNavigate,
     ])
     notify('success', `Provisioned ${newUser.role} account: ${newUser.username.toUpperCase()}`)
     setNewUser({ username: '', name: '', email: '', role: 'LECTURER' })
+  }
+
+  const handleDeleteUser = async (u: PortalAccount) => {
+    if (u.username === 'ADMIN/MMUST/001') {
+      notify('error', 'Primary System Administrator account cannot be deleted.')
+      return
+    }
+    if (!window.confirm(`Permanently delete user ${u.name} (${u.username})?`)) return
+
+    if (u.source === 'STUDENT_DB') {
+      try {
+        await api.deleteStudent(u.id)
+        setStudentAccounts((prev) => prev.filter((x) => x.id !== u.id))
+        notify('success', `Deleted student account ${u.username} from backend in real time.`)
+        loadTelemetry()
+      } catch (err: any) {
+        notify('error', err.message)
+      }
+    } else {
+      setStaffAccounts((prev) => prev.filter((x) => x.id !== u.id))
+      notify('success', `Deleted staff account ${u.username}.`)
+    }
   }
 
   const handleExportAuditCsv = () => {
@@ -442,6 +465,15 @@ export const AdminWorkspace: React.FC<Props> = ({ activeTab, events, onNavigate,
                         className={`px-2.5 py-1 rounded font-bold cursor-pointer ${u.active ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700'}`}
                       >
                         {u.active ? 'ACTIVE' : 'DISABLED'}
+                      </button>
+                    )}
+                    {u.username !== 'ADMIN/MMUST/001' && (
+                      <button
+                        onClick={() => handleDeleteUser(u)}
+                        title={`Delete ${u.username}`}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-red-50 hover:bg-red-600 text-red-700 hover:text-white border border-red-200 font-bold transition cursor-pointer"
+                      >
+                        <Trash2 className="w-3 h-3" /> Delete
                       </button>
                     )}
                   </div>

@@ -81,6 +81,7 @@ export const api = {
   listStudents: () => request<any[]>('/students'),
   getStudent: (id: string) => request<any>(`/students/${id}`),
   createStudent: (body: any) => request<any>('/students', { method: 'POST', body: JSON.stringify(body) }),
+  deleteStudent: (id: string) => request<any>(`/students/${id}`, { method: 'DELETE' }),
   addHold: (id: string, hold_reason: string) =>
     request<any>(`/students/${id}/holds`, { method: 'POST', body: JSON.stringify({ hold_reason }) }),
   removeHold: (id: string, hold_reason: string) =>

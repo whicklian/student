@@ -83,6 +83,19 @@ class StudentService:
             raise EntityNotFoundError("Student", student_id)
         return student
 
+    def delete_student(self, student_id: str, actor: str = "SYSTEM_ADMINISTRATOR") -> Student:
+        student = self.get_student(student_id)
+        self.container.students.delete(student_id)
+        self.audit.record(
+            "STUDENT_DELETED",
+            "Student",
+            student.id,
+            f"Deleted student account {student.full_name} ({student.registration_number})",
+            actor=actor,
+            details={"registration_number": student.registration_number},
+        )
+        return student
+
     def list_students(
         self,
         programme_id: Optional[str] = None,
@@ -160,6 +173,19 @@ class StudentService:
             )
         return student
 
+    def delete_student(self, student_id: str, actor: str = "SYSTEM_ADMINISTRATOR") -> Student:
+        student = self.get_student(student_id)
+        self.container.students.delete(student_id)
+        self.audit.record(
+            "STUDENT_DELETED",
+            "Student",
+            student.id,
+            f"Deleted student account {student.full_name} ({student.registration_number})",
+            actor=actor,
+            details={"registration_number": student.registration_number},
+        )
+        return student
+
     def remove_administrative_hold(self, student_id: str, hold_reason: str, actor: str = "REGISTRAR") -> Student:
         student = self.get_student(student_id)
         reason = hold_reason.strip()
@@ -173,4 +199,17 @@ class StudentService:
                 f"Removed hold '{reason}' from {student.registration_number}",
                 actor=actor,
             )
+        return student
+
+    def delete_student(self, student_id: str, actor: str = "SYSTEM_ADMINISTRATOR") -> Student:
+        student = self.get_student(student_id)
+        self.container.students.delete(student_id)
+        self.audit.record(
+            "STUDENT_DELETED",
+            "Student",
+            student.id,
+            f"Deleted student account {student.full_name} ({student.registration_number})",
+            actor=actor,
+            details={"registration_number": student.registration_number},
+        )
         return student
